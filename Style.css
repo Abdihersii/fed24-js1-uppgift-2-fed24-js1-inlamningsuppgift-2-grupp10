@@ -1,0 +1,135 @@
+html {
+    scroll-behavior: smooth;
+
+}
+/* Styling för allt*/
+body {
+    font-family: 'brolimo', serif;
+    background-color: #f2d2b6;
+    color: #4a3f35;
+}
+
+/* Navigation Bar */
+.navbar {
+    background-color: #352719; /* Mörkbrun bakgrund */
+}
+
+.navbar .navbar-brand {
+    font-size: 2rem; /* Större textstorlek för "Walnura" */
+    color: #d4a373; /* Vit textfärg */
+    font-family: 'my soul', serif; /* Anpassad font */
+    text-align: center;
+    flex-grow: 1; /* För att centera loggan */
+}
+
+/* Fixerad Navigationsbar */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background-color: #352719; /* Mörkbrun bakgrund */
+  }
+  
+  /* Hero-sektion med effekt */
+  .hero-section {
+    background: url('bilder23/Hero.jpeg') no-repeat center center/cover;
+    padding: 5rem 0;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Effekten på hero-bildens överlägg */
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4); /* Mörkare överlägg */
+    z-index: 1;
+  }
+  
+  /* Text som ligger ovanpå överlägget */
+  .hero-section .container {
+    position: relative;
+    z-index: 2;
+  }
+  
+  .hero-section h1 {
+    font-size: 3rem;
+    font-family: 'brolimo', serif;
+    color: #d4a373;
+    font-weight: bold;
+    transition: transform 1s ease-in-out; /* Effekt för zoom */
+  }
+  
+  .hero-section:hover h1 {
+    transform: scale(1.1); /* Zoomar in texten vid hover */
+  }
+  
+  /* Hero-text */
+  .hero-section p {
+    font-size: 1.5rem;
+    color: #fff;
+    font-family: 'brolimo', serif;
+    line-height: 1.5;
+    transition: opacity 1s ease-in-out; /* Effekt för fade */
+  }
+  
+  /* Fade på texten vid hover på hero-bild */
+  .hero-section:hover p {
+    opacity: 0.7;
+  }
+/* Custom Font for Brand */
+.brand {
+    font-family: 'my soul', serif;
+    font-size: 4rem;
+    color: #d4a373;
+}
+
+
+footer {
+    background-color: #352719;
+    color: #fff;
+    padding: 20px 0;
+  }
+  
+  .footer-icons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+}
+
+.payment-icons,
+.social-icons {
+    display: flex;
+    gap: 15px;
+}
+
+.payment-icon, .social-icon {
+    font-size: 1.5rem;
+    color: #ffffff80; 
+    transition: color 0.3s; /* Smooth hover-effekt */
+}
+
+.payment-icon:hover, .social-icon:hover {
+    color: #d4a373; /* Highlight-färg vid hover */
+}
+
+h1, h2, h3 {
+    font-size: 3rem; 
+}
+
+
+.hero-section {
+    padding-top: 6rem; 
+    padding-bottom: 6rem; 
+}
