@@ -18,7 +18,7 @@ interface Product {
     id: "1",
     name: "Elegance", //Name of the product
     price: 4999,
-    description: "Elegant valnötsstol med sofistikerad design och högkvalitativ finish", // Product description
+    description: "En kort beskrivning av ÉLÉGANCE. Perfekt för sofistikerade hem.", // Product description
     imageUrl: "./images/Image_1.jpeg", // Product's image
     lagerStatus: 4
 },
@@ -30,7 +30,7 @@ interface Product {
     id: "2",
     name: "Montmarte", //Name of the product
     price: 6499,
-    description: "Elegant valnötsstol med sofistikerad design och högkvalitativ finish", // Product description
+    description: "En kort beskrivning av MONTMARTRE. Elegant och stilren design.", // Product description
     imageUrl: "./images/Image_2.jpeg", // Product's image
     lagerStatus: 3
 },
@@ -42,7 +42,7 @@ interface Product {
     id: "3",
     name: "Versailles", //Name of the product
     price: 3299,
-    description: "Elegant valnötsstol med sofistikerad design och högkvalitativ finish", // Product description
+    description: "En kort beskrivning av VERSAILLES. Klassisk och tidlös design.", // Product description
     imageUrl: "./images/Image_3.jpeg", // Product's image
     lagerStatus: 8
 },
@@ -54,7 +54,7 @@ interface Product {
     id: "4",
     name: "Provence", //Name of the product
     price: 4499,
-    description: "Elegant valnötsstol med sofistikerad design och högkvalitativ finish", // Product description
+    description: "En kort beskrivning av PROVENCE. Inspirerad av den franska landsbygden.", // Product description
     imageUrl: "./images/Image_4.jpeg", // Product's image
     lagerStatus: 10
 },
@@ -67,7 +67,7 @@ interface Product {
     id: "5",
     name: "Parasienne", //Name of the product
     price: 7499,
-    description: "Elegant valnötsstol med sofistikerad design och högkvalitativ finish", // Product description
+    description: "En kort beskrivning av PARISIENNE. Fransk elegans i varje detalj.", // Product description
     imageUrl: "./images/Image_5.jpeg", // Product's image
     lagerStatus: 7
 },
@@ -80,7 +80,7 @@ interface Product {
     id: "6",
     name: "Chique", //Name of the product
     price: 4999,
-    description: "Elegant valnötsstol med sofistikerad design och högkvalitativ finish", // Product description
+    description: "En kort beskrivning av CHIQUE. Modern och sofistikerad design.", // Product description
     imageUrl: "./images/Image_6.png", // Product's image
     lagerStatus: 12
 }
