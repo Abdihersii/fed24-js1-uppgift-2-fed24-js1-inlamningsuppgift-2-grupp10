@@ -1,7 +1,7 @@
 
 // Defining the Product 
 
-interface Product {
+export interface Product {
     id: string;
     name: string;
     price: number;
@@ -9,7 +9,7 @@ interface Product {
     imageUrl: string;
     lagerStatus: number;
 }
-      
+     
 // PRODUCTS DATA !!
 
  export const productItem : Product[]  = [
@@ -25,7 +25,6 @@ interface Product {
 
 // The first product 
 
-
 {
     id: "2",
     name: "Montmarte", //Name of the product
@@ -36,7 +35,6 @@ interface Product {
 },
 
 // The second product 
-
 
 {
     id: "3",
@@ -49,7 +47,6 @@ interface Product {
 
 // The third product 
 
-
 {
     id: "4",
     name: "Provence", //Name of the product
@@ -61,8 +58,6 @@ interface Product {
 
 // The fourth product 
 
-
-
 {
     id: "5",
     name: "Parasienne", //Name of the product
@@ -73,8 +68,6 @@ interface Product {
 },
 
 // The fifth product 
-
-
 
 {
     id: "6",
