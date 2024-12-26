@@ -1,5 +1,6 @@
 // Iterate through the productItem array and log product details 
 
+
 import { productItem } from "./productData";
 
 productItem.forEach((product) => {
