@@ -36,7 +36,16 @@
       <p class="lead">Elegancy Will Never Fade</p>
     </div>
   </header>
-
+  
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel"> 
+    <div class="offcanvas-header"> 
+      <h5 class="offcanvas-title" id="offcanvasCartLabel">Varukorg</h5>
+       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button> 
+      </div> <div class="offcanvas-body"> 
+        <div id="cart"></div> 
+        <p id="cart-total">Total: 0 kr</p> 
+      </div> 
+    </div>
 
 
   <!-- bs snack Sektion -->
@@ -70,7 +79,7 @@
     </div>
 
     <!-- Produkt Section -->
-    <section class="container my-5">
+    <section id='product-list'container my-5>
       <h2 class="text-center fw-bold mb-4 text-dark">Sélection d’articles</h2>
       <div class="row g-4">
 
@@ -164,7 +173,6 @@
   <!-- Footer -->
   <footer class="text-center text-white py-3">
     <p>Made with <span class="brand">walnura.</span></p>
-    <footer>
       <div class="footer-icons">
         <!-- Betalningstjänster -->
         <div class="payment-icons">
@@ -185,7 +193,7 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/grupp10/src/main.js"></script>
 </body>
 
 </html>
