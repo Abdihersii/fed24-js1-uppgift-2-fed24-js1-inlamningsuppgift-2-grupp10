@@ -1,8 +1,9 @@
 html {
   scroll-behavior: smooth;
 
-
 }
+
+ 
 /* Styling för allt*/
 body {
   font-family: 'brolimo', serif;
@@ -131,4 +132,46 @@ h1, h2, h3 {
 .hero-section {
   padding-top: 6rem;
   padding-bottom: 6rem;
+}
+
+
+
+/* NU AR DET PRODUKTER STYLE << */
+
+
+.products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.product {
+  background-color: white;
+  border: 1px solid #ddd;
+  padding: 20px;
+  width: 200px;
+  text-align: center;
+}
+
+.product img {
+  width: 100%;
+  height: auto;
+}
+
+button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+
+footer {
+  text-align: center;
+  margin-top: 20px;
 }
