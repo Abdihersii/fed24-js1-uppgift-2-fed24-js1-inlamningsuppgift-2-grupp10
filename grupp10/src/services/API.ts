@@ -8,20 +8,21 @@ const API_BASE_URL = 'https://www.bortakvall.se/api/v2';
 // Funktion för att hämta alla produkter
 export async function getProducts(): Promise<Product[]> {
     try {
-        const response = await fetch(`${API_BASE_URL}/products`); // Hämta data från API med GET-förfrågan
+        const response = await fetch(`${API_BASE_URL}/products`);
         if (!response.ok) {
             const errorDetails = await response.json();
             throw new Error(`Kunde inte hämta produkter. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
         }
-        return await response.json(); // Returnera svar från API som JSON (en lista med produkter)
+        const products = await response.json();
+        console.log('Produkter hämtade:', products); // Logga här innan return
+        return products;
     } catch (error: unknown) {
-        // Typa om error till Error för att få åtkomst till message
         if (error instanceof Error) {
             console.error('Fel vid hämtning av produkter:', error.message);
         } else {
             console.error('Okänt fel vid hämtning av produkter:', error);
         }
-        return []; // Returnera en tom lista om det blir ett fel
+        return [];
     }
 }
 

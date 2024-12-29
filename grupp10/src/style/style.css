@@ -9,6 +9,11 @@ body {
   font-family: 'brolimo', serif;
   background-color: #f2d2b6;
   color: #4a3f35;
+ 
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+ 
 }
 
 
@@ -36,7 +41,7 @@ body {
 }
  /* Hero-sektion med effekt */
 .hero-section {
-  background: url('bilder23/Hero.jpeg') no-repeat center center/cover;
+  background: url('grupp10/public/Bilder/inmyelement.jpg') no-repeat center center/cover;
   padding: 5rem 0;
   height: 100vh;
   width: 100%;
@@ -98,8 +103,15 @@ body {
 footer {
   background-color: #352719;
   color: #fff;
-  padding: 20px 0;
+  padding: 20px 100p;
+  width: 100%;
+  bottom: 0;
+  left: 0;
+  text-align: center;
 }
+  
+
+
  .footer-icons {
   display: flex;
   justify-content: space-between;
@@ -161,14 +173,14 @@ h1, h2, h3 {
 
 button {
   padding: 10px 20px;
-  background-color: #007bff;
+  background-color: #fcce36;
   color: white;
   border: none;
   cursor: pointer;
 }
 
 button:hover {
-  background-color: #0056b3;
+  background-color: #634c00;
 }
 
 footer {

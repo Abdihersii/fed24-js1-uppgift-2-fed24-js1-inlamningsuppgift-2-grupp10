@@ -3,6 +3,7 @@
 
 export interface CartItem {
     productId: string;    //  ID för produkten
+    thumbnail: string
     name: string;         // Produktens namn
     price: number;        // Produktens pris
     quantity: number;     // Antalet produkter som användaren vill köpa
