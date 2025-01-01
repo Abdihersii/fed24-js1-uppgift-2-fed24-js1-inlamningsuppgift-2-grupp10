@@ -9,11 +9,13 @@ async function renderProducts(): Promise<void> {
     if (Array.isArray(response.data)) {
       const productList = document.getElementById('product-list');
       if (productList) {
+          productList.innerHTML = `<div class="row g-4"></div>`; // Bootstrap row med mellanrum mellan korten
+          const row = productList.querySelector('row')!;
         response.data.forEach((product: { images: { large: any; thumbnail: any; }; name: any; price: any; id: any; }) => {
           productList.innerHTML += `
             <div class="col-lg-4 col-md-6 col-sm-12">
               <div class="card border-0 shadow-sm">
-                <img src="${product.images.large}" class="card-img-top" alt="${product.name}">
+                <img src=" https://www.bortakvall.se${product.images.large}" class="card-img-top" alt="${product.name}">
                 <div class="card-body">
                   <h5 class="card-title text-center text-dark">${product.name}</h5>
                   <p class="fw-bold text-center text-dark">Pris: ${product.price} kr</p>
@@ -159,10 +161,6 @@ window.onload = () => {
 };
 
 function createGoToCheckoutButton(): void {
-  const goToCheckoutButton = document.createElement('button');
-  goToCheckoutButton.id = 'go-to-checkout';
-  goToCheckoutButton.textContent = 'Gå till kassa';
-  document.body.appendChild(goToCheckoutButton);
 
   goToCheckoutButton.addEventListener('click', renderCheckout);
 }
