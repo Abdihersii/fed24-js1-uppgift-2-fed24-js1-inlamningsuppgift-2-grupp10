@@ -1,7 +1,8 @@
 <!Doctype html>
+
 <html lang="sv">
 <head>
-  <meta charset="UTF-8"/>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bubbs Cndy.</title>
   <!-- Bootstrap CSS -->
@@ -14,6 +15,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="src/style/style.css">
 </head>
+
 <body>
   <nav class="navbar navbar-expand-lg">
     <div class="container">
@@ -22,9 +24,7 @@
       <button id="go-to-checkout" class="btn btn-primary">Go to Checkout</button>
 
 
-      <!-- Varukorg ikon kommer -->
-
-      <!-- Hamburgermeny för mobil kommer -->
+    
 
   </nav>
 
@@ -38,16 +38,16 @@
 
   <!--varukorg här-->
   <!-- Offcanvas för varukorgen -->
-<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel"> 
-  <div class="offcanvas-header"> 
+  <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel">
+    <div class="offcanvas-header">
       <h5 class="offcanvas-title" id="offcanvasCartLabel">Varukorg</h5>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button> 
-  </div> 
-  <div class="offcanvas-body"> 
-      <div id="cart"></div> 
-      <p id="cart-total">Total: 0 kr</p> 
-  </div> 
-</div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div id="cart"></div>
+      <p id="cart-total">Total: 0 kr</p>
+    </div>
+  </div>
 
 
   <!-- bs snack Sektion -->
@@ -57,7 +57,11 @@
       <div class="col-lg-6 mb-4">
         <h2 class="fw-bold">Dreams of Sweetness</h2>
         <p>
-          In the world of candy, sweetness is a delicate dance of flavors and textures that captivate the senses. Each treat, like a perfectly crafted chocolate truffle or a smooth caramel, holds an understated allure. It’s in the subtlety and refinement, where the simplicity of each bite leaves an unforgettable impression. This sweetness transcends the moment, carrying you into dreams of indulgence and delight, where every candy feels like a soft whisper of joy.
+          In the world of candy, sweetness is a delicate dance of flavors and textures that captivate the senses. Each
+          treat, like a perfectly crafted chocolate truffle or a smooth caramel, holds an understated allure. It’s in
+          the subtlety and refinement, where the simplicity of each bite leaves an unforgettable impression. This
+          sweetness transcends the moment, carrying you into dreams of indulgence and delight, where every candy feels
+          like a soft whisper of joy.
         </p>
       </div>
 
@@ -65,16 +69,16 @@
       <div class="col-lg-6 image-gall">
         <div class="row g-3">
           <div class="col-6">
-            <img src="/Bilder/img1.jpg" class="img-fluid rounded" alt="Image 1">
+            <img src="Public/Bilder/img1.webp" class="img-fluid rounded" alt="Image 1">
           </div>
           <div class="col-6">
-            <img src="/Bilder/img2.jpg" class="img-fluid rounded" alt="Image 2">
+            <img src="Public/Bilder/img2.webp" class="img-fluid rounded" alt="Image 2">
           </div>
           <div class="col-6">
-            <img src="/Bilder/img3.jpg" class="img-fluid rounded" alt="Image 3">
+            <img src="Public/Bilder/img3.webp" class="img-fluid rounded" alt="Image 3">
           </div>
           <div class="col-6">
-            <img src="/Bilder/img4.jpg" class="img-fluid rounded" alt="Image 4">
+            <img src="Public/Bilder/img4.webp" class="img-fluid rounded" alt="Image 4">
           </div>
         </div>
       </div>
@@ -86,13 +90,62 @@
       <div class="row g-4" div id="product-list"></div>
       </div>
     </section>
-<!--Dynamiska produkter här-->
+    <!--Dynamiska produkter här-->
 
 
 
- <!-- Footer -->
-  <footer class="text-center text-white py-3">
-    <p>Made with <span class="brand">BUBBS.</span></p>
+    <!-- Checkout Form section-->
+
+    <form id="checkout-form">
+      <div class="checkout-form">
+        <h2>Fyll i dina uppgifter</h2>
+        <br>
+
+        <label for="name">Namn</label>
+        <input type="text" id="name" class="form-control" placeholder="Ditt namn" required>
+      </div>
+      <br>
+
+      <div class="checkout-form">
+        <label for="address">Adress</label>
+        <input type="text" id="address" class="form-control" placeholder="Din adress" required>
+      </div>
+      <br>
+
+      <div class="checkout-form">
+        <label for="postalCode">Postnummer</label>
+        <input type="text" id="postalCode" class="form-control" placeholder="Ditt postnummer" required>
+      </div>
+      <br>
+
+      <div class="checkout-form">
+        <label for="city">Stad</label>
+        <input type="text" id="city" class="form-control" placeholder="Din stad" required>
+      </div>
+      <br>
+
+      <div class="checkout-form">
+        <label for="phone">Telefonnummer</label>
+        <input type="tel" id="phone" class="form-control" placeholder="Ditt telefonnummer" required>
+      </div>
+      <br>
+
+      <div class="checkout-form">
+        <label for="email">E-postadress</label>
+        <input type="email" id="email" class="form-control" placeholder="Din e-postadress" required>
+      </div>
+      <br>
+
+      <button type="submit" class="btn btn-dark">Slutför beställning</button>
+      <br>
+
+      <div id="error message" style="color: red; display: none;"></div>
+    </form>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-white py-3">
+      <p>Made with <span class="brand">BUBBS.</span></p>
       <div class="footer-icons">
         <!-- Betalningstjänster -->
         <div class="payment-icons">
@@ -109,8 +162,20 @@
       </div>
     </footer>
 
-
     <div id="app"></div>
-<script type="module" src="/src/main.ts"></script>
+
+    <script type="module">
+
+      // Hantera klick på "Go to Checkout"-knappen
+
+      document.getElementById('go-to-checkout').addEventListener('click', function () {
+        document.getElementById('checkout-section').style.display = 'block';
+        window.scrollTo(0, document.getElementById('checkout-section').offsetTop); // Scrolla till checkout-sektionen
+      });
+    </script>
+
+
+    <script type="module" src="/src/main.ts"></script>
 </body>
+
 </html>
