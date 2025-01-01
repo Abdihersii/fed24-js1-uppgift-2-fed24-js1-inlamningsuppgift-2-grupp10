@@ -10,8 +10,8 @@ async function renderProducts(): Promise<void> {
       const productList = document.getElementById('product-list');
       if (productList) {
         response.data.forEach((product: { images: { large: any; thumbnail: any; }; name: any; price: any; id: any; }) => {
-          productList.innerHTML += `
-            <div class="col-lg-4 col-md-6 col-sm-12">
+          productList.innerHTML += 
+            `<div class="col-lg-4 col-md-6 col-sm-12">
               <div class="card border-0 shadow-sm">
                 <img src="${product.images.large}" class="card-img-top" alt="${product.name}">
                 <div class="card-body">
@@ -24,8 +24,7 @@ async function renderProducts(): Promise<void> {
                   </button>
                 </div>
               </div>
-            </div>
-          `;
+            </div>`;
         });
         setupAddToCartButtons();
       } else {
@@ -79,16 +78,15 @@ function renderCart(): void {
       cartContainer.innerHTML = `<p>Din varukorg är tom.</p>`;
     } else {
       cart.forEach(item => {
-        cartContainer.innerHTML += `
-          <div class="cart-item">
+        cartContainer.innerHTML += 
+          `<div class="cart-item">
             <img src="${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail">
             <div>
               <h5>${item.name}</h5>
               <p>Antal: ${item.quantity}</p>
               <p>Pris: ${item.total} kr</p>
             </div>
-          </div>
-        `;
+          </div>`;
       });
       cartTotal.textContent = `Total: ${calculateCartTotal(cart)} kr`;
     }
@@ -106,16 +104,15 @@ function renderCheckout(): void {
       checkoutContainer.innerHTML = `<p>Din varukorg är tom.</p>`;
     } else {
       cart.forEach(item => {
-        checkoutContainer.innerHTML += `
-          <div class="checkout-item">
+        checkoutContainer.innerHTML += 
+          `<div class="checkout-item">
             <img src="${item.thumbnail}" alt="${item.name}" class="checkout-item-thumbnail">
             <div>
               <h5>${item.name}</h5>
               <p>Antal: ${item.quantity}</p>
               <p>Pris: ${item.total} kr</p>
             </div>
-          </div>
-        `;
+          </div>`;
       });
       cartTotal.textContent = `Totalt: ${calculateCartTotal(cart)} kr`;
     }
@@ -165,4 +162,83 @@ function createGoToCheckoutButton(): void {
   document.body.appendChild(goToCheckoutButton);
 
   goToCheckoutButton.addEventListener('click', renderCheckout);
+}
+
+
+
+// Importera alla valideringsfunktionerna
+
+import { validateName, validateAddress, validatePostcode, validatePhone, validateEmail } from './validation';
+import { Order } from './models/order';
+
+// Funktion för att validera formuläret och skapa order
+
+function validateAndSubmitOrder(event: Event): void {
+  event.preventDefault();  // Förhindra att formuläret skickas direkt
+
+  // Hämta formulärdata
+
+  const name = (document.getElementById('name') as HTMLInputElement).value;
+  const address = (document.getElementById('address') as HTMLInputElement).value;
+  const postalCode = (document.getElementById('postalCode') as HTMLInputElement).value;
+  const city = (document.getElementById('city') as HTMLInputElement).value;
+  const phone = (document.getElementById('phone') as HTMLInputElement).value;
+  const email = (document.getElementById('email') as HTMLInputElement).value;
+
+  // Enkla valideringar
+
+  let errorMessage = '';
+  if (!validateName(name)) {
+    errorMessage = 'Namn får inte vara tomt!';
+  } else if (!validateAddress(address)) {
+    errorMessage = 'Adress får inte vara tom!';
+  } else if (!validatePostcode(postalCode)) {
+    errorMessage = 'Postnummer måste vara 5 siffror!';
+  } else if (!validatePhone(phone)) {
+    errorMessage = 'Telefonnummer måste bestå av 10 siffror!';
+  } else if (!validateEmail(email)) {
+    errorMessage = 'E-postadressen är inte korrekt!';
+  }
+
+  // Visa felmeddelande om någon fält är felaktiga
+  const errorElement = document.getElementById('error-message');
+  if (errorMessage) {
+    if (errorElement) {
+      errorElement.textContent = errorMessage;
+      errorElement.style.display = 'block';
+    }
+    return;
+  }
+
+  // Om valideringen är ok, skapa en order
+  const cart: CartItem[] = JSON.parse(localStorage.getItem('cart') || '[]');
+  if (cart.length === 0) {
+    alert("Din varukorg är tom!");
+    return;
+  }
+
+  const order: Order = {
+    name,
+    address,
+    postalCode,
+    city,
+    phone,
+    email,
+    orderItems: cart,
+    orderTotal: calculateCartTotal(cart),
+  };
+
+  placeOrder(order).then(() => {
+    alert('Beställningen lyckades!');
+    localStorage.removeItem('cart');
+    renderCart(); // Uppdatera varukorgen (om den har ändrats)
+  }).catch((error) => {
+    console.error('Fel vid beställning:', error);
+  });
+}
+
+// Lägg till eventlistener för formulär
+const checkoutForm = document.getElementById('checkout-form') as HTMLFormElement;
+if (checkoutForm) {
+  checkoutForm.addEventListener('submit', validateAndSubmitOrder);
 }

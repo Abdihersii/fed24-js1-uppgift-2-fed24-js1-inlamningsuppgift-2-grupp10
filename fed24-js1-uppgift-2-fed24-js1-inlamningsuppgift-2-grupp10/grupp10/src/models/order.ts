@@ -1,20 +1,15 @@
-
-// order.ts .. innehåller all info. som behövs för en order .. Kundens info. + listan över varukorgens + total summan
-
-import { calculateCartTotal, CartItem } from './cartItem';  // Importera cartItem
-
+import { calculateCartTotal, CartItem } from './cartItem';  // Importera CartItem
 
 export interface Order {
   name: string;           // Kundens namn
-  address: string;        //  adress
-  postalCode: string;     //  postnummer
-  city: string;           //  stad
-  phone: string;          //  telefonnummer
-  email: string;          //  e-postadress
+  address: string;        // Adress
+  postalCode: string;     // Postnummer
+  city: string;           // Stad
+  phone: string;          // Telefonnummer
+  email: string;          // E-postadress
   orderItems: CartItem[]; // Lista av varukorg
   orderTotal: number;     // Total summa 
 }
-
 
 export function createOrder(
   name: string,
@@ -24,7 +19,16 @@ export function createOrder(
   phone: string,
   email: string,
   cartItems: CartItem[]
-): Order {
+): Order | null {  // Returnerar null om lagerstatus inte är bra
+  // Kontrollera om alla produkter i varukorgen är i lager
+  const outOfStockItems = cartItems.filter(item => item.stock_status === 'outofstock');
+
+  if (outOfStockItems.length > 0) {
+    // Om det finns varor som inte är i lager, returnera null eller ge feedback till användaren
+    console.warn("En eller flera produkter är slut i lager:", outOfStockItems);
+    return null;  // Detta kan ersättas med ett meddelande till användaren
+  }
+
   const orderTotal = calculateCartTotal(cartItems);
   return {
       name,
@@ -37,5 +41,3 @@ export function createOrder(
       orderTotal
   };
 }
-
-

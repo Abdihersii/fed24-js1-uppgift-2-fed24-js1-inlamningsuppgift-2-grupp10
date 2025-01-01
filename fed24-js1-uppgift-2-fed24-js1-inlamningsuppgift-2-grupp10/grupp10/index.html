@@ -88,7 +88,58 @@
     </section>
 <!--Dynamiska produkter här-->
 
- <!-- Footer -->
+
+      <!-- Checkout Form section-->
+
+        <form id="checkout-form">
+          <div class="checkout-form">
+            <h2>Fyll i dina uppgifter</h2>
+            <br>
+
+            <label for="name">Namn</label>
+            <input type="text" id="name" class="form-control" placeholder="Ditt namn" required>
+          </div>
+          <br>
+
+          <div class="checkout-form">
+            <label for="address">Adress</label>
+            <input type="text" id="address" class="form-control" placeholder="Din adress" required>
+          </div>
+          <br>
+
+          <div class="checkout-form">
+            <label for="postalCode">Postnummer</label>
+            <input type="text" id="postalCode" class="form-control" placeholder="Ditt postnummer" required>
+          </div>
+          <br>
+
+          <div class="checkout-form">
+            <label for="city">Stad</label>
+            <input type="text" id="city" class="form-control" placeholder="Din stad" required>
+          </div>
+          <br>
+
+          <div class="checkout-form">
+            <label for="phone">Telefonnummer</label>
+            <input type="tel" id="phone" class="form-control" placeholder="Ditt telefonnummer" required>
+          </div>
+          <br>
+
+          <div class="checkout-form">
+            <label for="email">E-postadress</label>
+            <input type="email" id="email" class="form-control" placeholder="Din e-postadress" required>
+          </div>
+          <br>
+
+          <button type="submit" class="btn btn-dark">Slutför beställning</button>
+          <br>
+
+          <div id="error message" style="color: red; display: none;"></div>
+        </form>
+      </section>
+
+
+    <!-- Footer -->
   <footer class="text-center text-white py-3">
     <p>Made with <span class="brand">walnura.</span></p>
       <div class="footer-icons">
@@ -106,9 +157,21 @@
         </div>
       </div>
     </footer>
-
+    
 
     <div id="app"></div>
+
+    <script type="module">
+      
+      // Hantera klick på "Go to Checkout"-knappen
+
+      document.getElementById('go-to-checkout').addEventListener('click', function() {
+        document.getElementById('checkout-section').style.display = 'block';
+        window.scrollTo(0, document.getElementById('checkout-section').offsetTop); // Scrolla till checkout-sektionen
+      });
+    </script>
+
+
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
