@@ -1,5 +1,3 @@
-
-
 // Validering av namn (ska inte vara tomt)
 export const validateName = (name: string): string | null => {
     if (!name.trim()) {
@@ -65,3 +63,4 @@ export const validateName = (name: string): string | null => {
     return errors;
   };
   
+ 

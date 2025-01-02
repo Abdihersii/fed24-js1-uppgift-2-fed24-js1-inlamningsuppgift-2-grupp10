@@ -3,10 +3,8 @@ import { calculateCartTotal, CartItem } from "./models/cartItem";
 import { getProductCount, Product, sortProductsByName } from './models/productData';
 import "./style/Style.css";
 import { validateName, validateAddress, validatePostcode, validatePhone, validateEmail, } from "./models/validation";
- import { Order } from "./models/order";
+import { Order } from "./models/order";
 
- 
- 
  async function renderProducts(): Promise<void> {
   try {
     const response = await getProducts();

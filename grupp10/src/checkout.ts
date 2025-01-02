@@ -86,6 +86,8 @@ function validateAndSubmitOrder(event: Event): void {
     return;
   }
 
+  
+
   // Om valideringen är ok, skapa en order
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
   if (cart.length === 0) {

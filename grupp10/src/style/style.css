@@ -15,6 +15,7 @@
   text-align: right; 
   font-weight: bold; 
 }
+
 /* Stilar för knapparna */
 .btn {
   background-color: #f493bb; /* Bootstrap's primary color */
@@ -140,6 +141,8 @@ body {
   transform: scale(1.05); /* Liten zoom-effekt vid hover */
 }
 
+
+
 /* Hero-sektion med effekt */
 .hero-section {
   padding: 5rem 0;
@@ -227,9 +230,9 @@ input[type="submit"] {
   border: none;
   border-radius: 50px;
   cursor: pointer;
-  transition: all 0.3 ease 0s;
+  transition: all 0.3s ease 0s;
   color: white;
-  width: 100;
+  width: 100px;
  
   
 }
@@ -389,4 +392,69 @@ footer {
 .social-icon:hover {
   color: #0fdfee;
   /* Highlight-färg vid hover */
+}
+
+/* För små skärmar (max-width: 576px) */
+@media (max-width: 576px) {
+  .offcanvas {
+    width: 100%; /* Gör offcanvas fullbredd på små skärmar */
+    padding: 0 1rem; /* Lägg till lite inre marginal */
+  }
+
+  .offcanvas-header {
+    text-align: center; /* Centrera rubrik och stäng-knapp */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .offcanvas-header h5 {
+    font-size: 1.2rem; /* Mindre rubrikstorlek */
+  }
+
+  #go-to-checkout {
+    width: 100%; /* Gör knappen fullbredd */
+    margin-bottom: 1rem;
+  }
+
+  .offcanvas-body {
+    padding: 1rem; /* Mindre padding */
+    font-size: 0.9rem; /* Justera textstorlek */
+  }
+}
+
+/* För surfplattor (max-width: 768px) */
+@media (max-width: 768px) {
+  .offcanvas {
+    width: 75%; /* Offcanvas tar 75% av skärmens bredd */
+  }
+
+  .offcanvas-header h5 {
+    font-size: 1.5rem; /* Justera rubriken för surfplattor */
+  }
+
+  #go-to-checkout {
+    width: auto; /* Standard bredd på knappen */
+    margin-bottom: 0; /* Ta bort mellanrum under knappen */
+  }
+
+  .offcanvas-body {
+    padding: 1.5rem; /* Mer padding på surfplattor */
+    font-size: 1rem; /* Standard textstorlek */
+  }
+}
+
+/* För större skärmar (standardläge) */
+@media (min-width: 769px) {
+  .offcanvas {
+    width: 400px; /* Sätt en fast bredd på offcanvas för stora skärmar */
+  }
+
+  .offcanvas-header h5 {
+    font-size: 1.8rem; /* Större rubrik för större skärmar */
+  }
+
+  .offcanvas-body {
+    padding: 2rem; /* Mer utrymme på stora skärmar */
+  }
 }
