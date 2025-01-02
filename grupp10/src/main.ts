@@ -1,43 +1,61 @@
 import { getProducts, placeOrder } from "./services/API";
 import { calculateCartTotal, CartItem } from "./models/cartItem";
+import { getProductCount, Product, sortProductsByName } from './models/productData';
 import "./style/Style.css";
+import { validateName, validateAddress, validatePostcode, validatePhone, validateEmail, } from "./models/validation";
+ import { Order } from "./models/order";
 
-async function renderProducts(): Promise<void> {
+ 
+ 
+ async function renderProducts(): Promise<void> {
   try {
     const response = await getProducts();
-    console.log(response); // Logga hela svaret för att kontrollera strukturen
-    if (Array.isArray(response.data)) {
+    let products = response.data;
+    
+    if (Array.isArray(products)) {
+      products = sortProductsByName(products);
+
+      const productCountMessage = getProductCount(products);
+      console.log(productCountMessage);
+
+      const productCountElement = document.getElementById("product-count");
+      if (productCountElement) {
+        productCountElement.textContent = productCountMessage;
+      }
+
       const productList = document.getElementById("product-list");
       if (productList) {
-        response.data.forEach(
-          (product: {
-            images: { large: any; thumbnail: any };
-            name: any;
-            price: any;
-            id: any;
-          }) => {
-            productList.innerHTML += `<div class="col-lg-4 col-md-6 col-sm-12">
-              <div class="card border-0 shadow-sm">
-                <img src="https://www.bortakvall.se${product.images.large}" class="card-img-top" alt="${product.name}">
-                <div class="card-body">
-                  <h5 class="card-title text-center text-dark">${product.name}</h5>
-                  <p class="fw-bold text-center text-dark">Pris: ${product.price} kr</p>
-                  <button class="btn btn-dark d-block mx-auto mt-3 add-to-cart" 
-                    data-id="${product.id}" data-name="${product.name}" 
-                    data-price="${product.price}" data-thumbnail="${product.images.thumbnail}">
-                    Lägg i varukorg
-                  </button>
-                </div>
+        productList.innerHTML = "";
+        products.forEach((product: Product) => {
+          const stockStatus = product.stock_status;
+          const stockQuantity = product.stock_quantity;
+          const isOutOfStock = stockStatus.toLowerCase() === 'out of stock' || stockQuantity === 0;
+
+          productList.innerHTML += `<div class="col-lg-4 col-md-6 col-sm-12">
+            <div class="card border-0 shadow-sm">
+              <img src="https://www.bortakvall.se${product.images.thumbnail}" class="card-img-top" alt="${product.name}">
+              <div class="card-body">
+                <h5 class="card-title text-center text-dark">${product.name}</h5>
+                <p class="fw-bold text-center text-dark">Pris: ${product.price} kr</p>
+                <p class="text-center text-muted">Lagerstatus: ${stockStatus} (Antal: ${stockQuantity})</p>
+                <a href="product.html?id=${product.id}" class="btn btn-secondary d-block mx-auto mt-3">Läs mer</a>
+                <button class="btn btn-dark d-block mx-auto mt-3 add-to-cart" 
+                  data-id="${product.id}" data-name="${product.name}" 
+                  data-price="${product.price}" data-thumbnail="${product.images.thumbnail}"
+                  data-stock-quantity="${product.stock_quantity}" data-stock-status="${product.stock_status}"
+                  ${isOutOfStock ? 'disabled' : ''}>
+                  ${isOutOfStock ? 'Ej i lager' : 'Lägg i varukorg'}
+                </button>
               </div>
-            </div>`;
-          }
-        );
+            </div>
+          </div>`;
+        });
         setupAddToCartButtons();
       } else {
         console.error("Product list element not found");
       }
     } else {
-      console.error("Data är inte en array");
+      console.error("Produkter är inte en array");
     }
   } catch (error) {
     console.error("Fel vid rendering av produkter:", error);
@@ -46,12 +64,24 @@ async function renderProducts(): Promise<void> {
 
 function setupAddToCartButtons(): void {
   document.querySelectorAll(".add-to-cart").forEach((button) => {
-    button.addEventListener("click", (event) => {
+    const buttonElement = button as HTMLButtonElement; // Omvandla till HTMLButtonElement
+    const stockQuantity = Number(buttonElement.dataset.stockQuantity!);
+    const stockStatus = buttonElement.dataset.stockStatus!;
+
+    // Inaktivera knappen om produkten inte finns i lager
+    if (stockStatus.toLowerCase() === 'out of stock' || stockQuantity === 0) {
+      buttonElement.disabled = true;
+      buttonElement.textContent = 'Ej i lager';
+    }
+
+    buttonElement.addEventListener("click", (event) => {
       const target = event.target as HTMLButtonElement;
       const productId = target.dataset.id!;
       const name = target.dataset.name!;
       const price = Number(target.dataset.price!);
       const thumbnail = target.dataset.thumbnail!;
+      const stockQuantity = Number(target.dataset.stockQuantity!);
+      const stockStatus = target.dataset.stockStatus!;
 
       addToCart({
         productId,
@@ -60,12 +90,16 @@ function setupAddToCartButtons(): void {
         thumbnail,
         quantity: 1,
         total: price,
-        stock_status: ""
+        stock_status: stockStatus,
+        stock_quantity: stockQuantity,
       });
-    });
-  });
-}
+    }); 
+  }); 
+} 
 
+
+
+//lägg till i varukorgen
 function addToCart(item: CartItem): void {
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
   const existingItem = cart.find(
@@ -73,42 +107,108 @@ function addToCart(item: CartItem): void {
   );
 
   if (existingItem) {
-    existingItem.quantity += 1;
-    existingItem.total = calculateCartTotal([existingItem]);
+    // Kontrollera lagersaldot innan du ökar kvantiteten
+    if (existingItem.quantity < item.stock_quantity) {
+      existingItem.quantity += 1;
+      existingItem.total = existingItem.quantity * existingItem.price;
+    } else {
+      alert("Du kan inte lägga till fler produkter än vad som finns i lager.");
+      return; // Avbryt om lagersaldot är överskridet
+    }
   } else {
-    cart.push(item);
+    if (item.quantity <= item.stock_quantity) {
+      item.total = item.quantity * item.price;
+      cart.push(item);
+    } else {
+      alert("Du kan inte lägga till fler produkter än vad som finns i lager.");
+      return; // Avbryt om lagersaldot är överskridet
+    }
   }
 
   localStorage.setItem("cart", JSON.stringify(cart));
-  renderCart();
+  console.log('Cart after adding item:', cart);
+
+  renderCartInOffcanvas();
+
+  // Visa offcanvas
+  const offcanvasCartElement = document.getElementById("offcanvasCart");
+  if (offcanvasCartElement) {
+    const offcanvasCart = new bootstrap.Offcanvas(offcanvasCartElement);
+    offcanvasCart.show();
+  } else {
+    console.error("Offcanvas element not found");
+  }
 }
 
-function renderCart(): void {
+//visar produkter i offcanvas
+function renderCartInOffcanvas(): void {
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
-  const cartContainer = document.getElementById("cart");
-  const cartTotal = document.getElementById("cart-total");
+  const cartContainer = document.getElementById("cart-offcanvas-body");
 
-  if (cartContainer && cartTotal) {
-    cartContainer.innerHTML = "";
-    if (cart.length === 0) {
-      cartContainer.innerHTML = `<p>Din varukorg är tom.</p>`;
-    } else {
-      cart.forEach((item) => {
-        cartContainer.innerHTML += `<div class="cart-item">
-            <img src="${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail">
+  if (!cartContainer) {
+    console.error("Cart container element not found");
+    return;
+  }
+
+  cartContainer.innerHTML = ""; // Rensa tidigare innehåll
+
+  if (cart.length === 0) {
+    cartContainer.innerHTML = "<p>Din varukorg är tom.</p>";
+  } else {
+    cart.forEach((item, index) => {
+      if (item.thumbnail) {
+        cartContainer.innerHTML += `
+          <div class="cart-item" data-index="${index}">
+            <img src= "https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail">
             <div>
               <h5>${item.name}</h5>
               <p>Antal: ${item.quantity}</p>
               <p>Pris: ${item.total} kr</p>
+              <button class="btn btn-danger btn-sm remove-from-cart" data-index="${index}">Ta bort</button>
             </div>
           </div>`;
-      });
-      cartTotal.textContent = `Total: ${calculateCartTotal(cart)} kr`;
-    }
+      } else {
+        console.error('Thumbnail image is undefined for item:', item);
+      }
+    });
+    
+
+    // Lägg till totalbeloppet längst ner i offcanvas
+    const totalAmount = calculateCartTotal(cart);
+    cartContainer.innerHTML += `
+      <div class="cart-total mt-3">
+        <h5>Total: ${totalAmount} kr</h5>
+      </div>`;
+  }
+
+  // Lägg till eventlyssnare för ta bort-knappar
+  document.querySelectorAll(".remove-from-cart").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      const target = event.target as HTMLButtonElement;
+      const index = target.dataset.index!;
+      removeFromCart(Number(index));
+    });
+  });
+
+  console.log('Cart container HTML:', cartContainer.innerHTML);
+}
+
+function removeFromCart(index: number): void {
+  const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
+  if (cart.length > index) {
+    cart.splice(index, 1); // Ta bort produkten från varukorgen
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCartInOffcanvas(); // Uppdatera varukorgen
+  } else {
+    console.error("Invalid index for cart item removal");
   }
 }
 
+
+// Anropa funktionen när offcanvas öppnas
+document.querySelector("[data-bs-target='#offcanvasCart']")?.addEventListener("click", renderCartInOffcanvas);
 function renderCheckout(): void {
+
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
   const checkoutContainer = document.getElementById("checkout-container");
   const cartTotal = document.getElementById("checkout-total");
@@ -120,7 +220,7 @@ function renderCheckout(): void {
     } else {
       cart.forEach((item) => {
         checkoutContainer.innerHTML += `<div class="checkout-item">
-            <img src="${item.thumbnail}" alt="${item.name}" class="checkout-item-thumbnail">
+            <img src="https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="checkout-item-thumbnail">
             <div>
               <h5>${item.name}</h5>
               <p>Antal: ${item.quantity}</p>
@@ -155,7 +255,7 @@ async function createOrder(): Promise<void> {
     await placeOrder(order);
     alert("Beställningen lyckades!");
     localStorage.removeItem("cart");
-    renderCart();
+    renderCartInOffcanvas();
   } catch (error) {
     console.error("Fel vid beställning:", error);
   }
@@ -166,47 +266,40 @@ document.getElementById("place-order")?.addEventListener("click", createOrder);
 window.onload = () => {
   console.log("Window loaded");
   renderProducts();
-  createGoToCheckoutButton();
+  createGoToCheckoutButtonInOffcanvas();
 };
 
-function createGoToCheckoutButton(): void {
-  const goToCheckoutButton = document.createElement("button");
-  goToCheckoutButton.id = "go-to-checkout";
-  goToCheckoutButton.textContent = "Gå till kassa";
-  document.body.appendChild(goToCheckoutButton);
+function createGoToCheckoutButtonInOffcanvas(): void {
+  const offcanvasBody = document.querySelector(".offcanvas-body");
 
-  goToCheckoutButton.addEventListener("click", renderCheckout);
+  if (offcanvasBody) {
+    const goToCheckoutButton = document.createElement("button");
+    goToCheckoutButton.id = "go-to-checkout";
+    goToCheckoutButton.textContent = "Gå till kassa";
+    goToCheckoutButton.className = "btn btn-primary mt-3"; // Lägg till klasser för styling
+
+    offcanvasBody.appendChild(goToCheckoutButton);
+
+    goToCheckoutButton.addEventListener("click", renderCheckout);
+  } else {
+    console.error("Offcanvas body element not found");
+  }
 }
 
-// Importera alla valideringsfunktionerna
-
-import {
-  validateName,
-  validateAddress,
-  validatePostcode,
-  validatePhone,
-  validateEmail,
-} from "./models/validation";
-import { Order } from "./models/order";
 
 // Funktion för att validera formuläret och skapa order
-
 function validateAndSubmitOrder(event: Event): void {
   event.preventDefault(); // Förhindra att formuläret skickas direkt
 
   // Hämta formulärdata
-
   const name = (document.getElementById("name") as HTMLInputElement).value;
-  const address = (document.getElementById("address") as HTMLInputElement)
-    .value;
-  const postalCode = (document.getElementById("postalCode") as HTMLInputElement)
-    .value;
+  const address = (document.getElementById("address") as HTMLInputElement).value;
+  const postalCode = (document.getElementById("postalCode") as HTMLInputElement).value;
   const city = (document.getElementById("city") as HTMLInputElement).value;
   const phone = (document.getElementById("phone") as HTMLInputElement).value;
   const email = (document.getElementById("email") as HTMLInputElement).value;
 
   // Enkla valideringar
-
   let errorMessage = "";
   if (!validateName(name)) {
     errorMessage = "Namn får inte vara tomt!";
@@ -252,7 +345,7 @@ function validateAndSubmitOrder(event: Event): void {
     .then(() => {
       alert("Beställningen lyckades!");
       localStorage.removeItem("cart");
-      renderCart(); // Uppdatera varukorgen (om den har ändrats)
+      renderCartInOffcanvas(); // Uppdatera varukorgen (om den har ändrats)
     })
     .catch((error) => {
       console.error("Fel vid beställning:", error);
@@ -260,9 +353,7 @@ function validateAndSubmitOrder(event: Event): void {
 }
 
 // Lägg till eventlistener för formulär
-const checkoutForm = document.getElementById(
-  "checkout-form"
-) as HTMLFormElement;
+const checkoutForm = document.getElementById("checkout-form") as HTMLFormElement;
 if (checkoutForm) {
   checkoutForm.addEventListener("submit", validateAndSubmitOrder);
 }

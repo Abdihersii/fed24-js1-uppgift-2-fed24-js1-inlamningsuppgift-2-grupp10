@@ -14,7 +14,7 @@ export async function getProducts(): Promise<Product[]> {
             throw new Error(`Kunde inte hämta produkter. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
         }
         const products = await response.json();
-        console.log('Produkter hämtade:', products); // Logga här innan return
+        console.log('Produkter hämtade:', products);
         return products;
     } catch (error: unknown) {
         if (error instanceof Error) {
@@ -23,6 +23,27 @@ export async function getProducts(): Promise<Product[]> {
             console.error('Okänt fel vid hämtning av produkter:', error);
         }
         return [];
+    }
+}
+
+// Funktion för att hämta en specifik produkt med ID
+export async function getProductById(productId: string): Promise<Product> {
+    try {
+        const response = await fetch(`${API_BASE_URL}/products/${productId}`);
+        if (!response.ok) {
+            const errorDetails = await response.json();
+            throw new Error(`Kunde inte hämta produkt. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
+        }
+        const productData = await response.json();
+        console.log("API Response for Product:", productData);
+        return productData;
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            console.error('Fel vid hämtning av produkt:', error.message);
+        } else {
+            console.error('Okänt fel vid hämtning av produkt:', error);
+        }
+        throw error;
     }
 }
 
@@ -42,14 +63,15 @@ export async function placeOrder(order: Order): Promise<Order | null> {
             throw new Error(`Kunde inte lägga beställningen. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
         }
 
-        return await response.json(); // Returnera svar från API (den skapade beställningen)
+        const orderResponse = await response.json();
+        console.log('Beställning lagd:', orderResponse);
+        return orderResponse;
     } catch (error: unknown) {
-        // Typa om error till Error för att få åtkomst till message
         if (error instanceof Error) {
             console.error('Fel vid placering av beställning:', error.message);
         } else {
             console.error('Okänt fel vid placering av beställning:', error);
         }
-        return null; // Returnera null om något går fel
+        return null;
     }
 }

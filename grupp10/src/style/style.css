@@ -1,3 +1,72 @@
+
+.cart-item { 
+  display: flex; 
+  align-items: center; 
+  margin-bottom: 15px; 
+} 
+.cart-item img.cart-item-thumbnail { 
+  width: 50px; 
+  height: 50px; 
+  margin-right: 15px; 
+  object-fit: cover; 
+  border-radius: 5px; 
+} 
+.cart-total { 
+  text-align: right; 
+  font-weight: bold; 
+}
+/* Stilar för knapparna */
+.btn {
+  background-color: #f493bb; /* Bootstrap's primary color */
+  border-color: #f493bb; /* Border matching the background */
+  color: white; /* Textfärg */
+  font-size: 15px; /* Justera textstorleken */
+  padding: 10px 20px; /* Justera inneravståndet (padding) */
+  border-radius: 8px; /* Rundade hörn */
+  transition: background-color 0.3s ease, transform 0.2s ease; /* Lägger till övergångseffekter */
+}
+
+
+.btn:hover {
+  background-color: #f189b4; /* Ändrar bakgrundsfärgen vid hover */
+  border-color: #f189b4; /* Ändrar border-färgen vid hover */
+  cursor: pointer; /* Ändrar muspekaren till pekare */
+  transform: scale(1.05); /* Liten zoom-effekt vid hover */
+}
+
+.btn:focus {
+  outline: none;
+  box-shadow: 0 0 5px #f189b4;
+}
+
+/* Stilar för "Ta bort" knapparna i varukorgen */
+.btn-danger {
+  background-color: #dc3545;
+  color: white;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 5px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-danger:hover {
+  background-color: #c82333;
+}
+
+.btn-danger:focus {
+  outline: none;
+  box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+}
+
+.btn[disabled] {
+  background-color: #ccc; /* Grå bakgrundsfärg */
+  border-color: #ccc; /* Grå border */
+  cursor: not-allowed; /* Ej tillåten pekare */
+}
+
+
 html {
   scroll-behavior: smooth;
 
@@ -44,7 +113,17 @@ body {
   background-color: #eab0c8;
   /* Mörkbrun bakgrund */
 }
-#go-to-checkout {
+.dropdown_menu{
+  background-color: #f493bb; /* Bootstrap's primary color */
+  border-color: #f493bb; /* Border matching the background */
+  color: white; /* Textfärg */
+  font-size: 15px; /* Justera textstorleken */
+  padding: 10px 20px; /* Justera inneravståndet (padding) */
+  border-radius: 8px; /* Rundade hörn */
+  transition: background-color 0.3s ease, transform 0.2s ease; /* Lägger till övergångseffekter */
+  position: fixed;
+}
+#go-to-checkout{
   background-color: #f493bb; /* Bootstrap's primary color */
   border-color: #f493bb; /* Border matching the background */
   color: white; /* Textfärg */
@@ -107,7 +186,57 @@ body {
   transform: scale(1.1);
   /* Zoomar in texten vid hover */
 }
+.main {
+  min-height: calc(100vh - 100px);
+  display: flex;
+  justify-content: center;
+  padding-left: 10%;
+  align-items:center;
+  
+  background-position: 90%;
+  background-repeat: no-repeat;
+  background-size: 67vh;
+  height: calc(100vh - 100px);
+  margin-right: 15%;
+}
 
+.box {
+  text-align: center;
+  align-content: center;
+  border-radius: 90px;
+  padding: 20px;
+  width: 690px;
+  height: 700px;
+  background: #f8cddf;
+  box-shadow: -2px 2px 4px #e42ed5;
+  
+
+}
+
+.box h2 {
+  padding-bottom: 30px;
+  font-size: 30px;
+  font-family: Arial, Helvetica, sans-serif;
+
+}
+
+
+input[type="submit"] {
+  padding: 10px 25px;
+  background-color: #fbaef4;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3 ease 0s;
+  color: white;
+  width: 100;
+ 
+  
+}
+
+input[type="submit"]:hover {
+  background-color: #0fdfee
+}
 /* Hero-text */
 .hero-section p {
   font-size: 1.5rem;
