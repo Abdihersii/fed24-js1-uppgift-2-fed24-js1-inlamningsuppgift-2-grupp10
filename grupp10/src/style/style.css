@@ -260,7 +260,23 @@ input[type="submit"]:hover {
   max-width: 600px; 
   max-height: 200px; 
 }
+.checkout-cart {
+  background-color: #ebbed0;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 8px;
+}
 
+.checkout-cart .cart-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.checkout-cart .cart-total {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
 
 /* Custom Font for Brand */
 .brand {

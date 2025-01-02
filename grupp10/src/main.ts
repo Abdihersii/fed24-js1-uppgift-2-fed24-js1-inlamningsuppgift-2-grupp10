@@ -92,6 +92,10 @@ function setupAddToCartButtons(): void {
         total: price,
         stock_status: stockStatus,
         stock_quantity: stockQuantity,
+        images: {
+          thumbnail: "",
+          large: ""
+        }
       });
     }); 
   }); 
@@ -154,45 +158,40 @@ function renderCartInOffcanvas(): void {
 
   if (cart.length === 0) {
     cartContainer.innerHTML = "<p>Din varukorg är tom.</p>";
-  } else {
-    cart.forEach((item, index) => {
-      if (item.thumbnail) {
-        cartContainer.innerHTML += `
-          <div class="cart-item" data-index="${index}">
-            <img src= "https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail">
-            <div>
-              <h5>${item.name}</h5>
-              <p>Antal: ${item.quantity}</p>
-              <p>Pris: ${item.total} kr</p>
-              <button class="btn btn-danger btn-sm remove-from-cart" data-index="${index}">Ta bort</button>
-            </div>
-          </div>`;
-      } else {
-        console.error('Thumbnail image is undefined for item:', item);
-      }
-    });
-    
-
-    // Lägg till totalbeloppet längst ner i offcanvas
-    const totalAmount = calculateCartTotal(cart);
-    cartContainer.innerHTML += `
-      <div class="cart-total mt-3">
-        <h5>Total: ${totalAmount} kr</h5>
-      </div>`;
+    return;
   }
+  cart.forEach((item, index) => {
+    cartContainer.innerHTML += `
+      <div class="cart-item" data-index="${index}">
+        <img src="https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail">
+        <div>
+          <h5>${item.name}</h5>
+          <p>Antal: ${item.quantity}</p>
+          <p>Pris: ${item.total} kr</p>
+          <button class="btn btn-danger btn-sm remove-from-cart" data-index="${index}">Ta bort</button>
+        </div>
+      </div>`;
+  });
+  // Lägg till totalbeloppet längst ner i offcanvas
+  const totalAmount = calculateCartTotal(cart);
+  cartContainer.innerHTML += `
+    <div class="cart-total mt-3">
+      <h5>Total: ${totalAmount} kr</h5>
+    </div>`;
 
   // Lägg till eventlyssnare för ta bort-knappar
-  document.querySelectorAll(".remove-from-cart").forEach((button) => {
-    button.addEventListener("click", (event) => {
-      const target = event.target as HTMLButtonElement;
+  const removeButtons = cartContainer.querySelectorAll<HTMLButtonElement>(".remove-from-cart");
+  removeButtons.forEach((button) => {
+    button.addEventListener("click", (event: Event) => {
+      const target = event.currentTarget as HTMLButtonElement;
       const index = target.dataset.index!;
       removeFromCart(Number(index));
+      renderCartInOffcanvas(); // Uppdatera vyn efter borttagning
     });
   });
 
-  console.log('Cart container HTML:', cartContainer.innerHTML);
+  console.log("Cart container HTML:", cartContainer.innerHTML);
 }
-
 function removeFromCart(index: number): void {
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
   if (cart.length > index) {
@@ -207,19 +206,20 @@ function removeFromCart(index: number): void {
 
 // Anropa funktionen när offcanvas öppnas
 document.querySelector("[data-bs-target='#offcanvasCart']")?.addEventListener("click", renderCartInOffcanvas);
-function renderCheckout(): void {
 
+function renderCartInCheckout(): void {
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
-  const checkoutContainer = document.getElementById("checkout-container");
-  const cartTotal = document.getElementById("checkout-total");
+  const checkoutContainer = document.getElementById("checkout-cart-body");
+  const checkoutTotal = document.getElementById("checkout-total");
 
-  if (checkoutContainer && cartTotal) {
-    checkoutContainer.innerHTML = "";
+  if (checkoutContainer && checkoutTotal) {
+    checkoutContainer.innerHTML = ""; // Rensa tidigare innehåll
     if (cart.length === 0) {
-      checkoutContainer.innerHTML = `<p>Din varukorg är tom.</p>`;
+      checkoutContainer.innerHTML = "<p>Din varukorg är tom.</p>";
     } else {
       cart.forEach((item) => {
-        checkoutContainer.innerHTML += `<div class="checkout-item">
+        checkoutContainer.innerHTML += `
+          <div class="checkout-item">
             <img src="https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="checkout-item-thumbnail">
             <div>
               <h5>${item.name}</h5>
@@ -228,7 +228,8 @@ function renderCheckout(): void {
             </div>
           </div>`;
       });
-      cartTotal.textContent = `Totalt: ${calculateCartTotal(cart)} kr`;
+
+      checkoutTotal.textContent = `Totalt: ${calculateCartTotal(cart)} kr`;
     }
   }
 }
@@ -266,25 +267,32 @@ document.getElementById("place-order")?.addEventListener("click", createOrder);
 window.onload = () => {
   console.log("Window loaded");
   renderProducts();
-  createGoToCheckoutButtonInOffcanvas();
+  
 };
+document.addEventListener('DOMContentLoaded', () => {
+  renderCartInCheckout(); // Rendera varukorgen när kassasidan laddas
+}); 
 
-function createGoToCheckoutButtonInOffcanvas(): void {
-  const offcanvasBody = document.querySelector(".offcanvas-body");
+document.addEventListener("DOMContentLoaded", () => {
+  const goToCheckoutButton = document.getElementById("go-to-checkout") as HTMLButtonElement;
 
-  if (offcanvasBody) {
-    const goToCheckoutButton = document.createElement("button");
-    goToCheckoutButton.id = "go-to-checkout";
-    goToCheckoutButton.textContent = "Gå till kassa";
-    goToCheckoutButton.className = "btn btn-primary mt-3"; // Lägg till klasser för styling
+  if (goToCheckoutButton) {
+    goToCheckoutButton.addEventListener("click", () => {
+      const cart = JSON.parse(localStorage.getItem("cart") || "[]");
 
-    offcanvasBody.appendChild(goToCheckoutButton);
-
-    goToCheckoutButton.addEventListener("click", renderCheckout);
+      // Kontrollera om varukorgen har produkter
+      if (cart.length > 0) {
+        // Omdirigera till kassasidan
+        window.location.href = "kassavy.html"; // Byt ut detta med rätt kassasida
+      } else {
+        // Om varukorgen är tom, visa ett meddelande
+        alert("Din varukorg är tom. Lägg till produkter först.");
+      }
+    });
   } else {
-    console.error("Offcanvas body element not found");
+    console.error("Knappen för att gå vidare till kassan hittades inte.");
   }
-}
+});
 
 
 // Funktion för att validera formuläret och skapa order
@@ -353,7 +361,9 @@ function validateAndSubmitOrder(event: Event): void {
 }
 
 // Lägg till eventlistener för formulär
-const checkoutForm = document.getElementById("checkout-form") as HTMLFormElement;
-if (checkoutForm) {
-  checkoutForm.addEventListener("submit", validateAndSubmitOrder);
-}
+document.addEventListener('DOMContentLoaded', () => {
+  const checkoutForm = document.getElementById("checkout-form") as HTMLFormElement;
+  if (checkoutForm) {
+    checkoutForm.addEventListener("submit", validateAndSubmitOrder);
+  }
+});

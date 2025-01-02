@@ -1,12 +1,16 @@
 export interface CartItem {
-  productId: string;    // ID för produkten
-    thumbnail: string;  // För varukorgen
-    name: string;         // Produktens namn
-  price: number;        // Produktens pris
-  quantity: number;     // Antalet produkter som användaren vill köpa
-  total: number;        // Totalpris .... pris * quantity 
-  stock_status: string; // Lagerstatus: "instock" eller "outofstock"
-  stock_quantity: number; // Lagerquantity: siffra på hur många produkter som finns
+  thumbnail: any;
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  total: number;
+  stock_quantity: number;
+  stock_status: string;
+  images: {
+    thumbnail: string;
+    large: string;
+  };
 }
 
 export function calculateItemTotal(cartItem: CartItem): number {

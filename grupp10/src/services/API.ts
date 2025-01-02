@@ -48,30 +48,31 @@ export async function getProductById(productId: string): Promise<Product> {
 }
 
 // Funktion för att placera en beställning
+
 export async function placeOrder(order: Order): Promise<Order | null> {
-    try {
-        const response = await fetch(`${API_BASE_URL}/users/72/orders`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(order),
-        });
+  try {
+    const response = await fetch(`${API_BASE_URL}/users/72/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(order),
+    });
 
-        if (!response.ok) {
-            const errorDetails = await response.json();
-            throw new Error(`Kunde inte lägga beställningen. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
-        }
-
-        const orderResponse = await response.json();
-        console.log('Beställning lagd:', orderResponse);
-        return orderResponse;
-    } catch (error: unknown) {
-        if (error instanceof Error) {
-            console.error('Fel vid placering av beställning:', error.message);
-        } else {
-            console.error('Okänt fel vid placering av beställning:', error);
-        }
-        return null;
+    if (!response.ok) {
+      const errorDetails = await response.json();
+      throw new Error(`Kunde inte lägga beställningen. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
     }
+
+    const orderResponse: Order = await response.json();
+    console.log('Beställning lagd:', orderResponse);
+    return orderResponse;
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error('Fel vid placering av beställning:', error.message);
+    } else {
+      console.error('Okänt fel vid placering av beställning:', error);
+    }
+    return null;
+  }
 }
