@@ -59,10 +59,19 @@
         <div id="error-message" style="color: red; display: none;"></div>
       </form>
     </div>
+    
+
   </section>
-  <aside id="checkout-cart-container" class="checkout-cart">
+  <section id="checkout-cart-container" class="checkout-cart">
     <!-- Här kommer varukorgen att renderas -->
-  </aside>
+  </section>
+  <div id="order-success" style="display: none;">
+    <h3>Beställningsinformation</h3>
+    <p id="order-id"></p>
+    <p id="order-total"></p>
+  
+
+
   <script type="module" src="/src/checkout.ts"></script>
 </body>
 </html>

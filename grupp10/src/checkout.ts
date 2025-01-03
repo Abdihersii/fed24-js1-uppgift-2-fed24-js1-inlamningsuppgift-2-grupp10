@@ -1,6 +1,6 @@
 import { placeOrder } from './services/API';
 import { validateName, validateAddress, validatePostcode, validatePhone, validateEmail } from "./models/validation";
-import { Order } from "./models/order";
+import { Order, createOrder } from "./models/order";
 import { calculateCartTotal, CartItem } from './models/cartItem';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -51,38 +51,45 @@ function renderCheckoutCart(): void {
 }
 
 // Funktion för att validera formuläret och skapa order
-function validateAndSubmitOrder(event: Event): void {
+async function validateAndSubmitOrder(event: Event): Promise<void> {
   event.preventDefault(); // Förhindra att formuläret skickas direkt
 
   // Hämta formulärdata
-  const name = (document.getElementById("name") as HTMLInputElement).value;
-  const address = (document.getElementById("address") as HTMLInputElement).value;
-  const postalCode = (document.getElementById("postalCode") as HTMLInputElement).value;
-  const city = (document.getElementById("city") as HTMLInputElement).value;
-  const phone = (document.getElementById("phone") as HTMLInputElement).value;
-  const email = (document.getElementById("email") as HTMLInputElement).value;
+  const name = (document.getElementById("name") as HTMLInputElement).value.trim();
+  const address = (document.getElementById("address") as HTMLInputElement).value.trim();
+  const postalCode = (document.getElementById("postalCode") as HTMLInputElement).value.trim();
+  const city = (document.getElementById("city") as HTMLInputElement).value.trim();
+  const phone = (document.getElementById("phone") as HTMLInputElement).value.trim();
+  const email = (document.getElementById("email") as HTMLInputElement).value.trim();
 
   // Enkla valideringar
   let errorMessage = "";
-  if (!validateName(name)) {
-    errorMessage = "Namn får inte vara tomt!";
-  } else if (!validateAddress(address)) {
-    errorMessage = "Adress får inte vara tom!";
-  } else if (!validatePostcode(postalCode)) {
-    errorMessage = "Postnummer måste vara 5 siffror!";
-  } else if (!validatePhone(phone)) {
-    errorMessage = "Telefonnummer måste bestå av 10 siffror!";
-  } else if (!validateEmail(email)) {
-    errorMessage = "E-postadressen är inte korrekt!";
+  const nameError = validateName(name);
+  const addressError = validateAddress(address);
+  const postcodeError = validatePostcode(postalCode);
+  const phoneError = validatePhone(phone);
+  const emailError = validateEmail(email);
+
+  if (nameError) {
+    errorMessage = nameError;
+  } else if (addressError) {
+    errorMessage = addressError;
+  } else if (postcodeError) {
+    errorMessage = "Postnummer måste vara 3 siffror följt av ett mellanslag och 2 siffror!";
+  } else if (phoneError) {
+    errorMessage = "Telefonnummer måste bestå av 10 siffror och kan bara innehålla siffror!";
+  } else if (emailError) {
+    errorMessage = emailError;
   }
 
   // Visa felmeddelande om någon fält är felaktiga
   const errorElement = document.getElementById("error-message");
+  if (errorElement) {
+    errorElement.textContent = errorMessage;
+    errorElement.style.display = errorMessage ? "block" : "none";
+  }
+
   if (errorMessage) {
-    if (errorElement) {
-      errorElement.textContent = errorMessage;
-      errorElement.style.display = "block";
-    }
     return;
   }
 
@@ -93,24 +100,49 @@ function validateAndSubmitOrder(event: Event): void {
     return;
   }
 
-  const order: Order = {
-    name,
-    address,
-    postalCode,
-    city,
-    phone,
-    email,
-    orderItems: cart,
-    orderTotal: calculateCartTotal(cart),
-  };
+  const order: Order | null = createOrder(name, address, postalCode, city, phone, email, cart);
+  if (!order) {
+    alert("En eller flera produkter är slut i lager!");
+    return;
+  }
 
-  placeOrder(order)
-    .then(() => {
+  try {
+    const orderResponse = await placeOrder(order);
+    if (orderResponse) {
       alert("Beställningen lyckades!");
       localStorage.removeItem("cart");
       renderCheckoutCart(); // Uppdatera varukorgen efter beställning
-    })
-    .catch((error) => {
+
+      // Visa beställningsinformation
+      const orderSuccessElement = document.getElementById("order-success");
+      const orderIdElement = document.getElementById("order-id");
+      const orderTotalElement = document.getElementById("order-total");
+      if (orderSuccessElement && orderIdElement && orderTotalElement) {
+        orderIdElement.textContent = `Beställnings-ID: ${orderResponse.id}`;
+        orderTotalElement.textContent = `Totalbelopp: ${orderResponse.orderTotal} kr`;
+        orderSuccessElement.style.display = "block";
+      }
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("Validation errors")) {
+      const errorData = JSON.parse(error.message); // Antar att felmeddelandet innehåller JSON-sträng med fel
+      let validationErrors = "Valideringsfel:\n";
+      Object.entries(errorData).forEach(([field, messages]) => {
+        if (Array.isArray(messages)) {
+          validationErrors += `${field}: ${messages.join(', ')}\n`;
+        } else {
+          validationErrors += `${field}: ${messages}\n`;
+        }
+      });
+
+      const errorElement = document.getElementById("error-message");
+      if (errorElement) {
+        errorElement.textContent = validationErrors;
+        errorElement.style.display = "block";
+      }
+    } else {
       console.error("Fel vid beställning:", error);
-    });
+      alert("Ett fel inträffade vid beställningen. Försök igen senare.");
+    }
+  }
 }

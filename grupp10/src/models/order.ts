@@ -1,14 +1,15 @@
 import { calculateCartTotal, CartItem } from './cartItem';  // Importera CartItem
 
 export interface Order {
-  name: string;           // Kundens namn
-  address: string;        // Adress
-  postalCode: string;     // Postnummer
-  city: string;           // Stad
-  phone: string;          // Telefonnummer
-  email: string;          // E-postadress
-  orderItems: CartItem[]; // Lista av varukorg
-  orderTotal: number;     // Total summa 
+  id?: any;              // Markera id som ett valfritt fält
+  name: string;          // Kundens namn
+  address: string;       // Adress
+  postalCode: string;    // Postnummer
+  city: string;          // Stad
+  phone: string;         // Telefonnummer
+  email: string;         // E-postadress
+  orderItems: CartItem[];// Lista av varukorg
+  orderTotal: number;    // Total summa 
 }
 
 export function createOrder(
@@ -31,14 +32,14 @@ export function createOrder(
 
   const orderTotal = calculateCartTotal(cartItems);
   return {
-      name,
-      address,
-      postalCode,
-      city,
-      phone,
-      email,
-      orderItems: cartItems,
-      orderTotal
+    name,
+    address,
+    postalCode,
+    city,
+    phone,
+    email,
+    orderItems: cartItems,
+    orderTotal
   };
 }
 
