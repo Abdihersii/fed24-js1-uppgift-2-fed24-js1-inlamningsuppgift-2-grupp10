@@ -1,5 +1,6 @@
 // Defining the Product
 export interface Product {
+  description: any;
   id: string; // Produktens unika ID
   name: string; // Produktens namn
   price: number; // Produktens pris

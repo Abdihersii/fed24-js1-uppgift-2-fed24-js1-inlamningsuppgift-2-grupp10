@@ -5,25 +5,31 @@ import { Order } from '../models/order';
 // Bas-URL för API
 const API_BASE_URL = 'https://www.bortakvall.se/api/v2';
 
-// Funktion för att hämta alla produkter
+interface productApiRespond {
+  data: Product[]; // Produkterna finns här
+}
+
 export async function getProducts(): Promise<Product[]> {
-    try {
-        const response = await fetch(`${API_BASE_URL}/products`);
-        if (!response.ok) {
-            const errorDetails = await response.json();
-            throw new Error(`Kunde inte hämta produkter. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
-        }
-        const products = await response.json();
-        console.log('Produkter hämtade:', products);
-        return products;
-    } catch (error: unknown) {
-        if (error instanceof Error) {
-            console.error('Fel vid hämtning av produkter:', error.message);
-        } else {
-            console.error('Okänt fel vid hämtning av produkter:', error);
-        }
-        return [];
-    }
+  try {
+      console.log('Fetching products...');  // Första logg för att se om funktionen körs
+      const response = await fetch(`${API_BASE_URL}/products`);
+      if (!response.ok) {
+          const errorDetails = await response.json();
+          throw new Error(`Kunde inte hämta produkter. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
+      }
+
+      const result: productApiRespond = await response.json();
+      console.log('Produkter hämtade:', result.data); // Logga data
+
+      return result.data;
+  } catch (error: unknown) {
+      if (error instanceof Error) {
+          console.error('Fel vid hämtning av produkter:', error.message);
+      } else {
+          console.error('Okänt fel vid hämtning av produkter:', error);
+      }
+      return []; // Returnera en tom array vid fel
+  }
 }
 
 // Funktion för att hämta en specifik produkt med ID
@@ -48,7 +54,6 @@ export async function getProductById(productId: string): Promise<Product> {
 }
 
 // Funktion för att placera en beställning
-
 export async function placeOrder(order: Order): Promise<Order | null> {
   try {
     const response = await fetch(`${API_BASE_URL}/users/72/orders`, {
@@ -61,10 +66,15 @@ export async function placeOrder(order: Order): Promise<Order | null> {
 
     if (!response.ok) {
       const errorDetails = await response.json();
-      throw new Error(`Kunde inte lägga beställningen. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
+      throw new Error(
+        `Kunde inte lägga beställningen. Status: ${response.status}, ${JSON.stringify(errorDetails)}`
+      );
     }
 
-    const orderResponse: Order = await response.json();
+    const responseBody = await response.json();
+
+    // Extrahera ordern från `data` i svaret
+    const orderResponse: Order = responseBody.data;
     console.log('Beställning lagd:', orderResponse);
     return orderResponse;
   } catch (error: unknown) {

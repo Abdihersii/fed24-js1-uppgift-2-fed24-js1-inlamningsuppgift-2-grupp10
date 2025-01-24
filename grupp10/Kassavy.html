@@ -10,59 +10,59 @@
   <link rel="stylesheet" href="/src/style/style.css">
 </head>
 <body>
+  <!-- Navigationsfält -->
   <nav class="navbar navbar-expand-lg">
     <div class="container">
       <a class="navbar-brand mx-auto" href="#">Bubbs Candy.</a>
       <div class="dropdown_menu">
-        <li><a href="index.html">Tillbaka</a></li>
+        <a href="index.html" class="btn btn-back">Tillbaka</a>
       </div>
     </div>
   </nav>
 
-  <section class="main">
-    <div class="box">
+  <!-- Huvudinnehåll -->
+  <section class="main d-flex justify-content-between">
+    <!-- Formulär för kunduppgifter -->
+    <div class="form-container" style="flex: 1; margin-right: 20px;">
       <form id="checkout-form">
-        <div class="checkout-form">
-          <h2>Fyll i dina uppgifter</h2>
-          <br>
-          <label for="name">Namn</label>
-          <input type="text" id="name" class="form-control" placeholder="Ditt namn" required>
-        </div>
+        <h2>Fyll i dina uppgifter</h2>
         <br>
-        <div class="checkout-form">
-          <label for="address">Adress</label>
-          <input type="text" id="address" class="form-control" placeholder="Din adress" required>
-        </div>
+        <label for="firstname">Förnamn</label>
+        <input type="text" id="firstname" class="form-control" placeholder="Ditt förnamn" required>
         <br>
-        <div class="checkout-form">
-          <label for="postalCode">Postnummer</label>
-          <input type="text" id="postalCode" class="form-control" placeholder="Ditt postnummer" required>
-        </div>
+        <label for="lastname">Efternamn</label>
+        <input type="text" id="lastname" class="form-control" placeholder="Ditt efternamn" required>
         <br>
-        <div class="checkout-form">
-          <label for="city">Stad</label>
-          <input type="text" id="city" class="form-control" placeholder="Din stad" required>
-        </div>
+        <label for="address">Adress</label>
+        <input type="text" id="address" class="form-control" placeholder="Din adress" required>
         <br>
-        <div class="checkout-form">
-          <label for="phone">Telefonnummer</label>
-          <input type="tel" id="phone" class="form-control" placeholder="Ditt telefonnummer" required>
-        </div>
+        <label for="postalCode">Postnummer</label>
+        <input type="text" id="postalCode" class="form-control" placeholder="Ditt postnummer" required>
         <br>
-        <div class="checkout-form">
-          <label for="email">E-postadress</label>
-          <input type="email" id="email" class="form-control" placeholder="Din e-postadress" required>
-        </div>
+        <label for="city">Stad</label>
+        <input type="text" id="city" class="form-control" placeholder="Din stad" required>
+        <br>
+        <label for="phone">Telefonnummer</label>
+        <input type="tel" id="phone" class="form-control" placeholder="Ditt telefonnummer" required>
+        <br>
+        <label for="email">E-postadress</label>
+        <input type="email" id="email" class="form-control" placeholder="Din e-postadress" required>
         <br>
         <button type="submit" class="btn btn-dark">Slutför beställning</button>
         <br>
         <div id="error-message" style="color: red; display: none;"></div>
       </form>
     </div>
+
+    <!-- Varukorgens innehåll -->
+    <div id="checkout-cart-container" class="checkout-cart" style="flex: 1;">
+      <!-- Här kommer varukorgen att renderas -->
+    </div>
   </section>
-  <aside id="checkout-cart-container" class="checkout-cart">
-    <!-- Här kommer varukorgen att renderas -->
-  </aside>
+
+  <!-- Laddningsmeddelande som visas när beställningen behandlas -->
+  <div id="loading-message" style="display:none;">Laddar...</div>
+
   <script type="module" src="/src/checkout.ts"></script>
 </body>
 </html>
