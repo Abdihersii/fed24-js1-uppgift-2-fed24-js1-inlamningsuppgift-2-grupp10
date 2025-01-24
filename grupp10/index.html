@@ -1,76 +1,54 @@
-<!Doctype html>
-
+<!DOCTYPE html>
 <html lang="sv">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bubbs Cndy.</title>
+  <title>Bubbs Candy.</title>
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Google fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Google Fonts, Font Awesome, and Custom CSS -->
   <link href="https://fonts.googleapis.com/css2?family=My+Soul&family=Passions+Conflict&display=swap" rel="stylesheet">
-  <!-- Font Awesome CDN -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="src/style/style.css">
 </head>
-
 <body>
   <nav class="navbar navbar-expand-lg">
     <div class="container">
-      <!-- Logga -->
       <a class="navbar-brand mx-auto" href="#">Bubbs Candy.</a>
+      <!-- Knapp för att öppna varukorgen -->
       <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart" aria-controls="offcanvasCart">
         Varukorg
       </button>
     </div>
-    <!--href="kassavy.html"-->
-      <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel">
-        <div class="offcanvas-header">
-          <h5 id="offcanvasCartLabel">Din Varukorg</h5>
-          <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <!-- Knapp för att gå till kassasidan -->
-        <button id="go-to-checkout" class="btn btn-primary">Gå vidare till kassan</button>
-        <div class="offcanvas-body" id="cart-offcanvas-body">
-          <!-- Innehållet från varukorgen kommer här -->
-        </div>
-      </div>
-      
-
-
-    
-
   </nav>
+  
+  <!-- Offcanvas för varukorgen (flyttad utanför navbaren) -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel">
+    <div class="offcanvas-header">
+      <h5 id="offcanvasCartLabel">Din Varukorg</h5>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body" id="cart-offcanvas-body">
+      <!-- Varukorgens produkter renderas här -->
+    </div>
+    <button id="go-to-checkout" class="btn btn-primary mt-3" style="display: none;">
+      Gå till kassa
+    </button>
+  </div>
 
-  <!-- Hero Sektion -->
   <header class="hero-section text-white py-5">
     <div class="container">
-      <h1><span class="brand">Bubbs Candy.</span></h1>
+      <h1><span class="brand">Bubbs Candy</span></h1>
       <p class="lead">Dreams of Sweetness</p>
     </div>
   </header>
 
-  
-
-
-  <!-- bs snack Sektion -->
   <main class="container my-5">
     <div class="row align-items-center">
-      <!-- Text Block -->
       <div class="col-lg-6 mb-4">
         <h2 class="fw-bold">Dreams of Sweetness</h2>
-        <p>
-          In the world of candy, sweetness is a delicate dance of flavors and textures that captivate the senses. Each
-          treat, like a perfectly crafted chocolate truffle or a smooth caramel, holds an understated allure. It’s in
-          the subtlety and refinement, where the simplicity of each bite leaves an unforgettable impression. This
-          sweetness transcends the moment, carrying you into dreams of indulgence and delight, where every candy feels
-          like a soft whisper of joy.
-        </p>
+        <p>In the world of candy, sweetness is a delicate dance of flavors and textures that captivate the senses.</p>
       </div>
-
-      <!-- bilder som kommer bytas -->
       <div class="col-lg-6 image-gall">
         <div class="row g-3">
           <div class="col-6">
@@ -89,17 +67,34 @@
       </div>
     </div>
 
-    <!-- Produkt Section -->
     <section class="container my-5">
       <h2 class="text-center fw-bold mb-4 text-dark">Sélection d’articles</h2>
       <div id="product-count" class="mb-3"></div>
-      <div class="row g-4" div id="product-list"></div> 
-      <!--Dynamiska produkter här-->
-      </div>
+      <div class="row g-4" id="product-list"></div>
     </section>
-   
 
+    <!-- Modal Structure -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="productModalLabel"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <img id="modalProductImage" src="" alt="Product Image" class="img-fluid">
+            <p id="modalProductDescription"></p>
+            <p id="modalProductPrice"></p>
+            <p id="modalProductStock"></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Stäng</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
+      
     <!-- Footer -->
     <footer class="text-center text-white py-3">
       <p>Made with <span class="brand">BUBBS.</span></p>

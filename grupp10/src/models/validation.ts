@@ -1,7 +1,15 @@
-// Validering av namn (ska inte vara tomt)
-export const validateName = (name: string): string | null => {
-  if (!name.trim()) {
-    return "Namnet får inte vara tomt.";
+// Validering av förnamn (ska inte vara tomt)
+export const validateFirstName = (firstName: string): string | null => {
+  if (!firstName.trim()) {
+    return "Förnamnet får inte vara tomt.";
+  }
+  return null;
+};
+
+// Validering av efternamn (ska inte vara tomt)
+export const validateLastName = (lastName: string): string | null => {
+  if (!lastName.trim()) {
+    return "Efternamnet får inte vara tomt.";
   }
   return null;
 };
@@ -36,23 +44,26 @@ export const validatePhone = (phone: string): string | null => {
 export const validateEmail = (email: string): string | null => {
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   if (!emailPattern.test(email.trim())) {
-    return "E-posten är inte i korrekt format.";
+    return "E-postadressen är inte i korrekt format.";
   }
   return null;
 };
 
 // Funktion som sammanställer alla valideringar
-export const validateForm = (formData: { name: string, address: string, postcode: string, phone: string, email: string }): string[] => {
+export const validateForm = (formData: { firstName: string, lastName: string, address: string, postalCode: string, phone: string, email: string }): string[] => {
   const errors: string[] = [];
 
-  const nameError = validateName(formData.name);
-  if (nameError) errors.push(nameError);
+  const firstNameError = validateFirstName(formData.firstName);
+  if (firstNameError) errors.push(firstNameError);
+
+  const lastNameError = validateLastName(formData.lastName);
+  if (lastNameError) errors.push(lastNameError);
 
   const addressError = validateAddress(formData.address);
   if (addressError) errors.push(addressError);
 
-  const postcodeError = validatePostcode(formData.postcode);
-  if (postcodeError) errors.push(postcodeError);
+  const postalCodeError = validatePostcode(formData.postalCode); // Updated to postalCode
+  if (postalCodeError) errors.push(postalCodeError);
 
   const phoneError = validatePhone(formData.phone);
   if (phoneError) errors.push(phoneError);
@@ -62,5 +73,3 @@ export const validateForm = (formData: { name: string, address: string, postcode
 
   return errors;
 };
-
-  
