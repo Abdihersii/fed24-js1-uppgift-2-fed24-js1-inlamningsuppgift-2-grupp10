@@ -1,0 +1,28 @@
+# Ignorera node_modules-mappen
+node_modules/
+
+# Ignorera loggfiler
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ignorera byggda filer
+dist/
+build/
+
+# Ignorera miljövariabler
+.env
+.env.local
+
+# Ignorera operativsystemspecifika filer
+.DS_Store
+Thumbs.db
+
+# Ignorera IDE-filer
+.vscode/
+.idea/
+*.swp
+
+# Ignorera temporära filer
+*.log
+*.tmp

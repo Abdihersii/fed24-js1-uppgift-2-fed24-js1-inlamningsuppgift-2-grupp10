@@ -149,12 +149,12 @@ function setupAddToCartButtons(): void {
         product_id,
         name,
         price,
-        thumbnail,
         qty: 1,
         total: price,
         stock_status: stockStatus,
         stock_quantity: stockQuantity,
-        images: {
+        thumbnail,
+        images: { 
           thumbnail: "",
           large: "",
         },
@@ -194,11 +194,9 @@ function addToCart(item: CartItem): void {
   localStorage.setItem("cart", JSON.stringify(cart));
   console.log("Cart after adding item:", cart);
 
-  document.addEventListener("DOMContentLoaded", () => {
-    renderCartInOffcanvas(); // Se till att varukorgen renderas varje gång sidan laddas
-  });renderCartInOffcanvas();
-
-  // Funktion för att rendera varukorgen i offcanvas
+  // Anropa funktionen direkt
+  renderCartInOffcanvas();
+}
 function renderCartInOffcanvas(): void {
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
   const cartContainer = document.getElementById("cart-offcanvas-body");
@@ -226,8 +224,9 @@ function renderCartInOffcanvas(): void {
         <img src="https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail me-3">
         <div class="flex-grow-1">
           <h5>${item.name}</h5>
-          <p>Pris: ${item.price} kr</p>
-          <p>I lager: ${item.stock_status}</p>
+          <p><strong>Styckpris:</strong> ${item.price} kr</p>
+          <p><strong>Pris:</strong> ${item.total} kr</p> <!-- Här ska totalpris för produkten visas -->
+          <p><strong>I lager:</strong> ${item.stock_status}</p>
           <div class="d-flex align-items-center">
             <button class="btn btn-secondary btn-sm decrease-quantity" data-index="${index}">-</button>
             <span class="mx-2">${item.qty}</span>
@@ -315,6 +314,9 @@ function updateCartQuantity(index: number, change: number): void {
 
     cart[index].qty += change;
 
+    // Uppdatera totalpris för produkten
+    cart[index].total = cart[index].qty * cart[index].price;
+
     // Om antalet blir 0 eller mindre, ta bort produkten från varukorgen
     if (cart[index].qty <= 0) {
       cart.splice(index, 1);
@@ -330,7 +332,10 @@ function updateCartQuantity(index: number, change: number): void {
   }
 }
 
-  
+  // Se till att varukorgen renderas vid sidladdning
+document.addEventListener("DOMContentLoaded", () => {
+  renderCartInOffcanvas();
+});
   
   
   document.addEventListener("DOMContentLoaded", () => {
@@ -351,7 +356,7 @@ function updateCartQuantity(index: number, change: number): void {
     } else {
       console.error("Knappen 'go-to-checkout' hittades inte.");
     }
-  });}
+  });
   const observer = new MutationObserver(() => {
     const checkoutButton = document.getElementById("go-to-checkout");
     if (checkoutButton) {
@@ -368,3 +373,5 @@ function updateCartQuantity(index: number, change: number): void {
   });
   
   observer.observe(document.body, { childList: true, subtree: true });
+
+  

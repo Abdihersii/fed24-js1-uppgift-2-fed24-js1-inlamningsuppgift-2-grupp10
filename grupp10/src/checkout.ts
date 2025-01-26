@@ -3,10 +3,7 @@ import { validateForm } from './models/validation';
 import { calculateCartTotal, CartItem } from './models/cartItem';
 
 
-// Funktion för att beräkna totalbeloppet för varukorgen
-function calculateTotalAmount(cart: CartItem[]): number {
-  return cart.reduce((total, item) => total + item.total, 0);
-}
+
 
 // Funktion för att rendera varukorgen på checkout-sidan
 function renderCheckoutCart(): void {
@@ -29,13 +26,13 @@ function renderCheckoutCart(): void {
             <h5>${item.name}</h5>
             <p>Antal: ${item.qty}</p>
             <p>Styckpris: ${item.price} kr</p>
-            <p>Pris: ${item.total} kr</p>
+            <p>Pris: ${item.qty * item.price} kr</p>
           </div>
         </div>`;
     });
 
     // Visar totalbeloppet
-    const totalAmount = calculateTotalAmount(cart);
+    const totalAmount = calculateCartTotal(cart);
     checkoutCartContainer.innerHTML += `
       <div class="cart-total mt-3">
         <h5>Total: ${totalAmount} kr</h5>
@@ -47,6 +44,12 @@ function renderCheckoutCart(): void {
 document.addEventListener("DOMContentLoaded", () => {
   renderCheckoutCart(); // Rendera varukorgen när sidan laddas
 });
+
+// Lyssna på "popstate"-event för att hantera navigering bakåt/framåt
+window.addEventListener("popstate", () => {
+  renderCheckoutCart(); // Rendera om varukorgen
+});
+
 
 async function validateAndSubmitOrder(event: Event): Promise<void> {
   event.preventDefault(); // Förhindrar att formuläret skickas direkt

@@ -1,5 +1,4 @@
 export interface CartItem {
-  thumbnail: string;
   product_id: string;
   name: string;
   price: number;  // Styckpris
@@ -13,6 +12,7 @@ export interface CartItem {
     thumbnail: string;
     large: string;
   };
+  thumbnail: string; // Alias för images.thumbnail
 }
 
 // Funktion för att beräkna item_total för en produkt (item_price * quantity)
