@@ -217,6 +217,7 @@ html {
 
 
 /* Footer */
+
 footer {
   text-align: center;
   background-color: #ebbed0;
@@ -273,6 +274,8 @@ footer {
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
 }
 
 #checkout-cart-container {
@@ -282,6 +285,13 @@ footer {
   padding: 20px;
   border-radius: 10px;
   box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Justera texten till vänster för formulär och cart items */
+.checkout-form, #checkout-cart-container, .cart-item, h2, h3, .cart-item p {
+  text-align: left;
 }
 
 /* Formelement */
@@ -310,17 +320,19 @@ input[type="submit"]:hover {
   background-color: #f189b4;
 }
 
-h2 {
+h2, h3 {
   font-family: Arial, Helvetica, sans-serif;
   color: #4b4b4b;
-  font-size: 24px;
   margin-bottom: 20px;
+  text-align: left;
+}
+
+h2 {
+  font-size: 24px;
 }
 
 h3 {
-  color: #4b4b4b;
   font-size: 28px;
-  margin-bottom: 10px;
 }
 
 .checkout-cart {
@@ -332,15 +344,17 @@ h3 {
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
+  text-align: left;
 }
 
 .cart-item {
   display: flex;
-  justify-content: space-between;
   padding: 10px;
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 5px;
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  text-align: left; /* Tillämpa text-align: left på varje cart-item */
+  width: 100%; /* Se till att cart-item fyller hela bredden */
 }
 
 .cart-item img.cart-item-thumbnail {
@@ -356,23 +370,21 @@ h3 {
   font-weight: bold;
 }
 
-/* Styling för knappar */
-#go-to-checkout {
-  background-color: #f493bb;
-  border-color: #f493bb;
-  color: white;
-  font-size: 15px;
-  padding: 10px 20px;
-  border-radius: 8px;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  align-self: flex-end;
+footer {
+  text-align: center;
+  padding: 20px;
+  background-color: #f189b4;;
+  color: #fff;
+  margin-top: 50px; /* Lägg till margin för avstånd till kassan */
 }
 
-#go-to-checkout:hover {
-  background-color: #f189b4;
-  border-color: #f189b4;
-  cursor: pointer;
-  transform: scale(1.05);
+footer .brand-link {
+  color: #fff; /* Gör texten vit */
+  text-decoration: none; /* Tar bort understrykning på länken */
+}
+
+footer .brand-link:hover {
+  color: #f493bb; /* Lägg till en hover-effekt om du vill */
 }
 
 /* Responsiv design */
@@ -393,4 +405,81 @@ h3 {
   .products-container {
     justify-content: flex-start;
   }
+}
+
+/* Stil för modalens bakgrund */
+.modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.5); /* Mörkare bakgrund för att göra modalen mer framträdande */
+}
+
+/* Stil för själva modalens fönster */
+.modal-content {
+  background-color: #fff; /* Vit bakgrund för själva modalen */
+  border-radius: 10px;
+  padding: 20px;
+  max-width: 800px;
+  margin: auto; /* Centrerar modalen på skärmen */
+}
+
+/* Modalens rubrik */
+.modal-header {
+  border-bottom: none;
+}
+
+.modal-title {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #4b4b4b;
+  text-align: center;
+}
+
+/* Modalens bild */
+#modalProductImage {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  object-fit: cover;
+  margin-top: 15px;
+}
+
+/* Modalens beskrivning och information */
+.modal-body {
+  color: #4b4b4b;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+/* Modalens prisklass */
+#modalProductPrice {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+
+/* Knapp för att stänga modal */
+.modal-footer {
+  border-top: none;
+  text-align: center;
+}
+
+.modal-footer .btn {
+  background-color: #f493bb;
+  border-color: #f493bb;
+  color: white;
+  font-size: 16px;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+.modal-footer .btn:hover {
+  background-color: #f189b4;
+  border-color: #f189b4;
+}
+/* Lagerstatus */
+#modalProductStock {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-top: 5px;
 }

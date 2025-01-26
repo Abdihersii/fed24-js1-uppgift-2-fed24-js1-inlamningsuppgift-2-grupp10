@@ -1,4 +1,4 @@
-import { getProducts } from "./services/API";
+import { getProducts, getProductById } from "./services/API";
 import { calculateCartTotal, CartItem } from "./models/cartItem";
 import { getProductCount, Product, sortProductsByName,} from "./models/productData";
 import "./style/Style.css";
@@ -96,37 +96,51 @@ async function renderProducts(): Promise<void> {
 
 function setupReadMoreButtons(): void {
   document.querySelectorAll(".read-more").forEach((button) => {
-    button.addEventListener("click", (event) => {
+    button.addEventListener("click", async (event) => {
       const target = event.currentTarget as HTMLButtonElement;
-      const name = target.dataset.name!;
-      const price = target.dataset.price!;
-      const description = target.dataset.description!;
-      const image = target.dataset.image!;
-      const stock = target.dataset.stock!;
+      const productId = target.dataset.id!;
 
-      // Update modal content
-      const modalTitle = document.getElementById("productModalLabel");
-      const modalImage = document.getElementById(
-        "modalProductImage"
-      ) as HTMLImageElement;
-      const modalDescription = document.getElementById(
-        "modalProductDescription"
-      );
-      const modalPrice = document.getElementById("modalProductPrice");
-      const modalStock = document.getElementById("modalProductStock");
+      try {
+        // Hämta produktdata från API:t
+        const product = await getProductById(productId);
 
-      if (modalTitle) modalTitle.textContent = name;
-      if (modalImage) modalImage.src = image;
-      if (modalDescription) modalDescription.textContent = description;
-      if (modalPrice) modalPrice.textContent = `Pris: ${price} kr`;
-      if (modalStock) modalStock.textContent = stock;
+        // Uppdatera modalens innehåll
+        const modalTitle = document.getElementById("productModalLabel");
+        const modalImage = document.getElementById("modalProductImage") as HTMLImageElement;
+        const modalDescription = document.getElementById("modalProductDescription");
+        const modalPrice = document.getElementById("modalProductPrice");
+        const modalStock = document.getElementById("modalProductStock");
+
+        // Uppdatera titel och bild
+        if (modalTitle) modalTitle.textContent = product.name;
+        if (modalImage) modalImage.src = `https://www.bortakvall.se${product.images.large}`;
+        if (modalDescription) modalDescription.innerHTML = product.description;
+        if (modalPrice) modalPrice.textContent = `Pris: ${product.price} kr`;
+
+        // Hantera lagerstatus med färg
+        if (modalStock) {
+          const stockStatusElement = modalStock as HTMLElement;
+          stockStatusElement.textContent = `Lagerstatus: ${product.stock_status} (${product.stock_quantity} i lager)`;
+
+          // Lägg till färg beroende på lagerstatus
+          stockStatusElement.classList.remove("in-stock", "out-of-stock");
+          if (product.stock_status.toLowerCase() === "in stock") {
+            stockStatusElement.classList.add("in-stock");
+          } else if (product.stock_status.toLowerCase() === "out of stock") {
+            stockStatusElement.classList.add("out-of-stock");
+          }
+        }
+      } catch (error) {
+        console.error("Fel vid hämtning av produkt:", error);
+        alert("Kunde inte hämta produktens detaljer. Försök igen senare.");
+      }
     });
   });
 }
 
 function setupAddToCartButtons(): void {
   document.querySelectorAll(".add-to-cart").forEach((button) => {
-    const buttonElement = button as HTMLButtonElement; // Omvandla till HTMLButtonElement
+    const buttonElement = button as HTMLButtonElement;
     const stockQuantity = Number(buttonElement.dataset.stockQuantity!);
     const stockStatus = buttonElement.dataset.stockStatus!;
 
@@ -145,16 +159,17 @@ function setupAddToCartButtons(): void {
       const stockQuantity = Number(target.dataset.stockQuantity!);
       const stockStatus = target.dataset.stockStatus!;
 
+      // Lägg till produkten i varukorgen
       addToCart({
         product_id,
         name,
         price,
-        thumbnail,
         qty: 1,
         total: price,
         stock_status: stockStatus,
         stock_quantity: stockQuantity,
-        images: {
+        thumbnail,
+        images: { 
           thumbnail: "",
           large: "",
         },
@@ -194,11 +209,9 @@ function addToCart(item: CartItem): void {
   localStorage.setItem("cart", JSON.stringify(cart));
   console.log("Cart after adding item:", cart);
 
-  document.addEventListener("DOMContentLoaded", () => {
-    renderCartInOffcanvas(); // Se till att varukorgen renderas varje gång sidan laddas
-  });renderCartInOffcanvas();
-
-  // Funktion för att rendera varukorgen i offcanvas
+  // Anropa funktionen direkt
+  renderCartInOffcanvas();
+}
 function renderCartInOffcanvas(): void {
   const cart: CartItem[] = JSON.parse(localStorage.getItem("cart") || "[]");
   const cartContainer = document.getElementById("cart-offcanvas-body");
@@ -226,8 +239,9 @@ function renderCartInOffcanvas(): void {
         <img src="https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail me-3">
         <div class="flex-grow-1">
           <h5>${item.name}</h5>
-          <p>Pris: ${item.price} kr</p>
-          <p>I lager: ${item.stock_status}</p>
+          <p><strong>Styckpris:</strong> ${item.price} kr</p>
+          <p><strong>Pris:</strong> ${item.total} kr</p> <!-- Här ska totalpris för produkten visas -->
+          <p><strong>I lager:</strong> ${item.stock_status}</p>
           <div class="d-flex align-items-center">
             <button class="btn btn-secondary btn-sm decrease-quantity" data-index="${index}">-</button>
             <span class="mx-2">${item.qty}</span>
@@ -315,6 +329,9 @@ function updateCartQuantity(index: number, change: number): void {
 
     cart[index].qty += change;
 
+    // Uppdatera totalpris för produkten
+    cart[index].total = cart[index].qty * cart[index].price;
+
     // Om antalet blir 0 eller mindre, ta bort produkten från varukorgen
     if (cart[index].qty <= 0) {
       cart.splice(index, 1);
@@ -330,7 +347,10 @@ function updateCartQuantity(index: number, change: number): void {
   }
 }
 
-  
+  // Se till att varukorgen renderas vid sidladdning
+document.addEventListener("DOMContentLoaded", () => {
+  renderCartInOffcanvas();
+});
   
   
   document.addEventListener("DOMContentLoaded", () => {
@@ -351,7 +371,7 @@ function updateCartQuantity(index: number, change: number): void {
     } else {
       console.error("Knappen 'go-to-checkout' hittades inte.");
     }
-  });}
+  });
   const observer = new MutationObserver(() => {
     const checkoutButton = document.getElementById("go-to-checkout");
     if (checkoutButton) {
@@ -368,3 +388,5 @@ function updateCartQuantity(index: number, change: number): void {
   });
   
   observer.observe(document.body, { childList: true, subtree: true });
+
+  

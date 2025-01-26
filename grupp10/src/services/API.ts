@@ -32,25 +32,36 @@ export async function getProducts(): Promise<Product[]> {
   }
 }
 
-// Funktion för att hämta en specifik produkt med ID
 export async function getProductById(productId: string): Promise<Product> {
-    try {
-        const response = await fetch(`${API_BASE_URL}/products/${productId}`);
-        if (!response.ok) {
-            const errorDetails = await response.json();
-            throw new Error(`Kunde inte hämta produkt. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
-        }
-        const productData = await response.json();
-        console.log("API Response for Product:", productData);
-        return productData;
-    } catch (error: unknown) {
-        if (error instanceof Error) {
-            console.error('Fel vid hämtning av produkt:', error.message);
-        } else {
-            console.error('Okänt fel vid hämtning av produkt:', error);
-        }
-        throw error;
-    }
+  try {
+      const response = await fetch(`${API_BASE_URL}/products/${productId}`);
+      
+      // Kontrollera om svaret är ok
+      if (!response.ok) {
+          const errorDetails = await response.json();
+          throw new Error(`Kunde inte hämta produkt. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
+      }
+      
+      // Extrahera data från svaret
+      const responseData = await response.json();
+      const productData = responseData.data; // Hämta produktdata från "data" attributet
+      
+      // Kontrollera om produktdata finns
+      if (!productData || !productData.id) {
+          throw new Error('Produktdata saknas eller är ogiltig.');
+      }
+
+      console.log("API Response for Product:", productData);
+      return productData;
+  } catch (error: unknown) {
+      // Förbättrad felhantering
+      if (error instanceof Error) {
+          console.error('Fel vid hämtning av produkt:', error.message);
+      } else {
+          console.error('Okänt fel vid hämtning av produkt:', error);
+      }
+      throw error; // Kasta vidare felet för att hantera det på annan plats
+  }
 }
 
 // Funktion för att placera en beställning
