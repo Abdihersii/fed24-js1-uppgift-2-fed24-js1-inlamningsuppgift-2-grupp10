@@ -1,4 +1,4 @@
-import { getProducts } from "./services/API";
+import { getProducts, getProductById } from "./services/API";
 import { calculateCartTotal, CartItem } from "./models/cartItem";
 import { getProductCount, Product, sortProductsByName,} from "./models/productData";
 import "./style/Style.css";
@@ -96,37 +96,51 @@ async function renderProducts(): Promise<void> {
 
 function setupReadMoreButtons(): void {
   document.querySelectorAll(".read-more").forEach((button) => {
-    button.addEventListener("click", (event) => {
+    button.addEventListener("click", async (event) => {
       const target = event.currentTarget as HTMLButtonElement;
-      const name = target.dataset.name!;
-      const price = target.dataset.price!;
-      const description = target.dataset.description!;
-      const image = target.dataset.image!;
-      const stock = target.dataset.stock!;
+      const productId = target.dataset.id!;
 
-      // Update modal content
-      const modalTitle = document.getElementById("productModalLabel");
-      const modalImage = document.getElementById(
-        "modalProductImage"
-      ) as HTMLImageElement;
-      const modalDescription = document.getElementById(
-        "modalProductDescription"
-      );
-      const modalPrice = document.getElementById("modalProductPrice");
-      const modalStock = document.getElementById("modalProductStock");
+      try {
+        // Hämta produktdata från API:t
+        const product = await getProductById(productId);
 
-      if (modalTitle) modalTitle.textContent = name;
-      if (modalImage) modalImage.src = image;
-      if (modalDescription) modalDescription.textContent = description;
-      if (modalPrice) modalPrice.textContent = `Pris: ${price} kr`;
-      if (modalStock) modalStock.textContent = stock;
+        // Uppdatera modalens innehåll
+        const modalTitle = document.getElementById("productModalLabel");
+        const modalImage = document.getElementById("modalProductImage") as HTMLImageElement;
+        const modalDescription = document.getElementById("modalProductDescription");
+        const modalPrice = document.getElementById("modalProductPrice");
+        const modalStock = document.getElementById("modalProductStock");
+
+        // Uppdatera titel och bild
+        if (modalTitle) modalTitle.textContent = product.name;
+        if (modalImage) modalImage.src = `https://www.bortakvall.se${product.images.large}`;
+        if (modalDescription) modalDescription.innerHTML = product.description;
+        if (modalPrice) modalPrice.textContent = `Pris: ${product.price} kr`;
+
+        // Hantera lagerstatus med färg
+        if (modalStock) {
+          const stockStatusElement = modalStock as HTMLElement;
+          stockStatusElement.textContent = `Lagerstatus: ${product.stock_status} (${product.stock_quantity} i lager)`;
+
+          // Lägg till färg beroende på lagerstatus
+          stockStatusElement.classList.remove("in-stock", "out-of-stock");
+          if (product.stock_status.toLowerCase() === "in stock") {
+            stockStatusElement.classList.add("in-stock");
+          } else if (product.stock_status.toLowerCase() === "out of stock") {
+            stockStatusElement.classList.add("out-of-stock");
+          }
+        }
+      } catch (error) {
+        console.error("Fel vid hämtning av produkt:", error);
+        alert("Kunde inte hämta produktens detaljer. Försök igen senare.");
+      }
     });
   });
 }
 
 function setupAddToCartButtons(): void {
   document.querySelectorAll(".add-to-cart").forEach((button) => {
-    const buttonElement = button as HTMLButtonElement; // Omvandla till HTMLButtonElement
+    const buttonElement = button as HTMLButtonElement;
     const stockQuantity = Number(buttonElement.dataset.stockQuantity!);
     const stockStatus = buttonElement.dataset.stockStatus!;
 
@@ -145,6 +159,7 @@ function setupAddToCartButtons(): void {
       const stockQuantity = Number(target.dataset.stockQuantity!);
       const stockStatus = target.dataset.stockStatus!;
 
+      // Lägg till produkten i varukorgen
       addToCart({
         product_id,
         name,

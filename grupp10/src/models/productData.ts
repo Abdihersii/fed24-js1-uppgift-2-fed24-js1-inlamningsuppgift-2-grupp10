@@ -1,13 +1,13 @@
-// Defining the Product
+// Interface för produkt
 export interface Product {
-  description: any;
+  description:string; // Beskrivningen är string
   id: string; // Produktens unika ID
-  name: string; // Produktens namn
-  price: number; // Produktens pris
   images: {
     thumbnail: string; // Liten bild för snabbvisning
     large: string; // Stor bild för detaljerad visning
   };
+  name: string; // Produktens namn
+  price: number; // Produktens pris
   stock_status: string; // Lagerstatus, t.ex. "instock" eller "outofstock"
   stock_quantity: number; // Antal produkter i lager
 }
