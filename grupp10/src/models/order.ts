@@ -1,7 +1,7 @@
 import { calculateCartTotal, CartItem } from './cartItem';  // Importera CartItem
 
 export interface Order {
-  id?: any;                          // Markera id som ett valfritt fält
+  id?: number;                          // Nummer
   customer_first_name: string;       // Förnamn
   customer_last_name: string;        // Efternamn
   customer_address: string;          // Adress

@@ -1,7 +1,7 @@
+import { Order } from './models/order';
 import { placeOrder } from './services/API';
 import { validateForm } from './models/validation';
 import { calculateCartTotal, CartItem } from './models/cartItem';
-
 
 
 
@@ -51,6 +51,19 @@ window.addEventListener("popstate", () => {
 });
 
 
+// Hämtar och returnerar varukorgen från localStorage
+const getCart = (): CartItem[] => {
+  try {
+    const storedCart = localStorage.getItem("cart");
+    if (!storedCart) return [];
+    return JSON.parse(storedCart) as CartItem[];
+  } catch (error) {
+    console.error("Fel vid parsing av varukorgen:", error);
+    return [];
+  }
+};
+
+// Hanterar validering och beställning
 async function validateAndSubmitOrder(event: Event): Promise<void> {
   event.preventDefault(); // Förhindrar att formuläret skickas direkt
 
@@ -67,7 +80,7 @@ async function validateAndSubmitOrder(event: Event): Promise<void> {
   const formData = { firstName, lastName, address, postalCode, phone, email };
   const errors = validateForm(formData);
 
-  // Visar eventuella felmeddelanden om fälten är ogiltiga
+  // Visar eventuella felmeddelanden
   const errorElement = document.getElementById("error-message");
   if (errorElement) {
     errorElement.innerHTML = errors.join("<br>");
@@ -75,85 +88,64 @@ async function validateAndSubmitOrder(event: Event): Promise<void> {
   }
 
   if (errors.length) {
-    return; // Om det finns fel, avbryt beställningen
+    return; // Avbryt om det finns valideringsfel
   }
 
-  
+  // Hämtar varukorgen
+  const cart: CartItem[] = getCart();
 
-  // Om valideringen är OK, skapas en beställning
-  const cart = JSON.parse(localStorage.getItem("cart") || "[]");
-
-  // Kontrollera om varukorgen är en array och inte tom
-  if (!Array.isArray(cart) || cart.length === 0) {
-    alert("Din varukorg är tom!"); // Om varukorgen är tom
+  if (cart.length === 0) {
+    alert("Din varukorg är tom!");
     return;
   }
 
-  // Skapar en order med nödvändiga fält
-  const order = {
+  // Skapar orderobjekt
+  const order: Order = {
     customer_first_name: firstName,
     customer_last_name: lastName,
     customer_address: address,
     customer_postcode: postalCode,
     customer_city: city,
-    customer_phone: phone, 
+    customer_phone: phone,
     customer_email: email,
     order_items: cart,
     order_total: calculateCartTotal(cart),
   };
 
-  console.log("Order object being sent:", order); // För debugging: Loggar orderobjektet
+  console.log("Order skickas:", order);
 
   try {
-    // Lägg till en laddningsindikator
+    // Visa laddningsindikator
     const loadingElement = document.getElementById("loading-message");
-    if (loadingElement) {
-      loadingElement.style.display = "block"; // Visa laddningsindikator
+    if (loadingElement) loadingElement.style.display = "block";
+
+    // Skicka beställningen
+    const orderResponse = await placeOrder(order);
+
+    if (!orderResponse || !orderResponse.id || !orderResponse.order_total) {
+      throw new Error("Ordernummer eller totalbelopp saknas i svaret.");
     }
 
-    // Skicka beställningen till API:t
+    console.log("Beställning mottagen:", orderResponse);
 
-//funktion där API-svaret tas emot
-const orderResponse = await placeOrder(order);
+    alert(`Tack för din beställning! \nOrdernummer: ${orderResponse.id} \nTotal: ${orderResponse.order_total} kr`);
 
-if (orderResponse) {
-  const orderNumber = orderResponse.id; 
-  const orderTotal = orderResponse.order_total;
-
-  console.log("Ordernummer:", orderNumber);
-  console.log("Ordertotal:", orderTotal);
-
-  if (orderNumber && orderTotal) {
-    alert(`Tack för din beställning! \nOrdernummer: ${orderNumber} \nTotal: ${orderTotal} kr`);
     localStorage.removeItem("cart");
     renderCheckoutCart();
-  } else {
-    console.error("Ordernummer eller totalbelopp är inte korrekt:", orderResponse);
-    alert("Det uppstod ett problem med att hämta din beställning. Försök igen.");
-  }
-} else {
-  console.error("Kunde inte lägga beställningen. Ordern returnerade null.");
-  alert("Det uppstod ett problem med att lägga din beställning. Försök igen.");
-}
   } catch (error) {
-    console.error("Error placing order:", error); // Fel vid beställning
-    alert("Ett fel inträffade vid beställningen. Försök igen senare.");
+    console.error("Fel vid beställning:", error);
+    alert("Det gick inte att lägga din beställning. Försök igen.");
   } finally {
-    // Dölj laddningsindikatorn när beställningen är klar
+    // Dölj laddningsindikatorn
     const loadingElement = document.getElementById("loading-message");
-    if (loadingElement) {
-      loadingElement.style.display = "none"; // Döljer laddningsindikatorn
-    }
+    if (loadingElement) loadingElement.style.display = "none";
   }
 }
 
-// Lyssnar på submit-event på checkout-formuläret
-document.addEventListener('DOMContentLoaded', () => {
+// Lyssnar på submit-event
+document.addEventListener("DOMContentLoaded", () => {
   const checkoutForm = document.getElementById("checkout-form") as HTMLFormElement;
-
   if (checkoutForm) {
-    checkoutForm.addEventListener("submit", async (event) => {
-      await validateAndSubmitOrder(event); // Använder den redan definierade funktionen för validering och beställning
-    });
+    checkoutForm.addEventListener("submit", validateAndSubmitOrder);
   }
 });
