@@ -3,14 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kassa</title>
+  <meta name="theme-color" content="#321f24">
+  <meta name="description" content="Granska varukorgen och fyll i dina uppgifter för att slutföra beställningen hos Bubbs Candy.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kassa — Bubbs Candy">
+  <meta property="og:description" content="Granska varukorgen och slutför din beställning hos Bubbs Candy.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/Abdihersii/fed24-js1-uppgift-2-fed24-js1-inlamningsuppgift-2-grupp10/main/grupp10/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kassa — Bubbs Candy">
+  <meta name="twitter:description" content="Granska varukorgen och slutför din beställning hos Bubbs Candy.">
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/Abdihersii/fed24-js1-uppgift-2-fed24-js1-inlamningsuppgift-2-grupp10/main/grupp10/social-preview.png">
+  <title>Kassa — Bubbs Candy</title>
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=My+Soul&family=Passions+Conflict&display=swap" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=My+Soul&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/style/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Hoppa till innehåll</a>
   <!-- Navigationsfält -->
   <nav class="navbar navbar-expand-lg">
     <div class="container">
@@ -22,66 +33,54 @@
   </nav>
 
   <!-- Huvudinnehåll -->
-  <section class="main d-flex justify-content-between">
+  <main id="main-content" tabindex="-1" class="main d-flex justify-content-between">
     <!-- Formulär för kunduppgifter -->
-    <div class="form-container" style="flex: 1; margin-right: 20px;">
+    <div class="form-container checkout-form-panel">
       <form id="checkout-form">
         <h2>Fyll i dina uppgifter</h2>
         <br>
         <label for="firstname">Förnamn</label>
-        <input type="text" id="firstname" class="form-control" placeholder="Ditt förnamn" required>
+        <input type="text" id="firstname" class="form-control" placeholder="Ditt förnamn" autocomplete="given-name" required>
         <br>
         <label for="lastname">Efternamn</label>
-        <input type="text" id="lastname" class="form-control" placeholder="Ditt efternamn" required>
+        <input type="text" id="lastname" class="form-control" placeholder="Ditt efternamn" autocomplete="family-name" required>
         <br>
         <label for="address">Adress</label>
-        <input type="text" id="address" class="form-control" placeholder="Din adress" required>
+        <input type="text" id="address" class="form-control" placeholder="Din adress" autocomplete="address-line1" required>
         <br>
         <label for="postalCode">Postnummer</label>
-        <input type="text" id="postalCode" class="form-control" placeholder="Ditt postnummer" required>
+        <input type="text" id="postalCode" class="form-control" placeholder="Ditt postnummer" autocomplete="postal-code" required>
         <br>
         <label for="city">Stad</label>
-        <input type="text" id="city" class="form-control" placeholder="Din stad" required>
+        <input type="text" id="city" class="form-control" placeholder="Din stad" autocomplete="address-level2" required>
         <br>
         <label for="phone">Telefonnummer</label>
-        <input type="tel" id="phone" class="form-control" placeholder="Ditt telefonnummer" required>
+        <input type="tel" id="phone" class="form-control" placeholder="Ditt telefonnummer" autocomplete="tel" required>
         <br>
         <label for="email">E-postadress</label>
-        <input type="email" id="email" class="form-control" placeholder="Din e-postadress" required>
+        <input type="email" id="email" class="form-control" placeholder="Din e-postadress" autocomplete="email" required>
         <br>
         <button type="submit" class="btn btn-dark">Slutför beställning</button>
         <br>
-        <div id="error-message" style="color: red; display: none;"></div>
+        <div id="error-message" class="checkout-message checkout-message--error" role="alert" aria-live="assertive" hidden></div>
+        <div id="success-message" class="checkout-message checkout-message--success" role="status" aria-live="polite" hidden></div>
       </form>
     </div>
 
     <!-- Varukorgens innehåll -->
-    <div id="checkout-cart-container" class="checkout-cart" style="flex: 1;">
+    <div id="checkout-cart-container" class="checkout-cart" role="region" aria-label="Din varukorg">
       <!-- Här kommer varukorgen att renderas -->
     </div>
-  </section>
+  </main>
 
   <!-- Laddningsmeddelande som visas när beställningen behandlas -->
-  <div id="loading-message" style="display:none;">Laddar...</div>
+  <div id="loading-message" class="checkout-loading" role="status" aria-live="polite" hidden>Beställningen behandlas…</div>
 
   <footer class="text-center text-white py-3">
     <a href="index.html" class="brand-link">
       <p>Made with <span class="brand">BUBBS.</span></p>
     </a>
-    <div class="footer-icons">
-      <!-- Betalningstjänster -->
-      <div class="payment-icons">
-        <i class="fab fa-cc-visa payment-icon"></i>
-        <i class="fab fa-cc-mastercard payment-icon"></i>
-        <i class="fab fa-paypal payment-icon"></i>
-      </div>
-      <!-- Sociala medier -->
-      <div class="social-icons">
-        <i class="fab fa-tiktok social-icon"></i>
-        <i class="fab fa-instagram social-icon"></i>
-        <i class="fab fa-facebook social-icon"></i>
-      </div>
-    </div>
+    <p class="mb-0">Sortiment och orderstatus hämtas från tjänsten.</p>
   </footer>
 
   <script type="module" src="/src/checkout.ts"></script>

@@ -3,6 +3,14 @@ import { placeOrder } from './services/API';
 import { validateForm } from './models/validation';
 import { calculateCartTotal, CartItem } from './models/cartItem';
 
+const escapeHtml = (value: string | number): string => String(value).replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+}[char]!));
+
 
 
 // Funktion för att rendera varukorgen på checkout-sidan
@@ -21,12 +29,12 @@ function renderCheckoutCart(): void {
     cart.forEach((item, index) => {
       checkoutCartContainer.innerHTML += `
         <div class="cart-item mb-3" data-index="${index}">
-          <img src="https://www.bortakvall.se${item.thumbnail}" alt="${item.name}" class="cart-item-thumbnail">
+          <img src="https://www.bortakvall.se${escapeHtml(item.thumbnail)}" alt="${escapeHtml(item.name)}" class="cart-item-thumbnail">
           <div>
-            <h5>${item.name}</h5>
-            <p>Antal: ${item.qty}</p>
-            <p>Styckpris: ${item.price} kr</p>
-            <p>Pris: ${item.qty * item.price} kr</p>
+            <h5>${escapeHtml(item.name)}</h5>
+            <p>Antal: ${escapeHtml(item.qty)}</p>
+            <p>Styckpris: ${escapeHtml(item.price)} kr</p>
+            <p>Pris: ${escapeHtml(item.qty * item.price)} kr</p>
           </div>
         </div>`;
     });
@@ -35,7 +43,7 @@ function renderCheckoutCart(): void {
     const totalAmount = calculateCartTotal(cart);
     checkoutCartContainer.innerHTML += `
       <div class="cart-total mt-3">
-        <h5>Total: ${totalAmount} kr</h5>
+      <h5>Summa: ${escapeHtml(totalAmount)} kr</h5>
       </div>`;
   } else {
     console.error("Checkout cart container element not found"); // Om elementet inte hittas
@@ -83,9 +91,11 @@ async function validateAndSubmitOrder(event: Event): Promise<void> {
   // Visar eventuella felmeddelanden
   const errorElement = document.getElementById("error-message");
   if (errorElement) {
-    errorElement.innerHTML = errors.join("<br>");
-    errorElement.style.display = errors.length ? "block" : "none";
+    errorElement.textContent = errors.join("\n");
+    errorElement.hidden = errors.length === 0;
   }
+  const successElement = document.getElementById("success-message");
+  if (successElement) successElement.hidden = true;
 
   if (errors.length) {
     return; // Avbryt om det finns valideringsfel
@@ -95,7 +105,10 @@ async function validateAndSubmitOrder(event: Event): Promise<void> {
   const cart: CartItem[] = getCart();
 
   if (cart.length === 0) {
-    alert("Din varukorg är tom!");
+    if (errorElement) {
+      errorElement.textContent = "Varukorgen är tom. Lägg till en produkt innan du fortsätter.";
+      errorElement.hidden = false;
+    }
     return;
   }
 
@@ -112,12 +125,15 @@ async function validateAndSubmitOrder(event: Event): Promise<void> {
     order_total: calculateCartTotal(cart),
   };
 
-  console.log("Order skickas:", order);
-
   try {
     // Visa laddningsindikator
     const loadingElement = document.getElementById("loading-message");
-    if (loadingElement) loadingElement.style.display = "block";
+    if (loadingElement) loadingElement.hidden = false;
+    const submitButton = document.querySelector<HTMLButtonElement>("#checkout-form button[type='submit']");
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Skickar beställningen…";
+    }
 
     // Skicka beställningen
     const orderResponse = await placeOrder(order);
@@ -126,19 +142,26 @@ async function validateAndSubmitOrder(event: Event): Promise<void> {
       throw new Error("Ordernummer eller totalbelopp saknas i svaret.");
     }
 
-    console.log("Beställning mottagen:", orderResponse);
-
-    alert(`Tack för din beställning! \nOrdernummer: ${orderResponse.id} \nTotal: ${orderResponse.order_total} kr`);
-
+    if (successElement) {
+      successElement.textContent = `Tack för din beställning. Ordernummer: ${orderResponse.id}. Totalt: ${orderResponse.order_total} kr.`;
+      successElement.hidden = false;
+    }
     localStorage.removeItem("cart");
     renderCheckoutCart();
   } catch (error) {
-    console.error("Fel vid beställning:", error);
-    alert("Det gick inte att lägga din beställning. Försök igen.");
+    if (errorElement) {
+      errorElement.textContent = "Det gick inte att lägga beställningen. Kontrollera anslutningen och försök igen.";
+      errorElement.hidden = false;
+    }
   } finally {
     // Dölj laddningsindikatorn
     const loadingElement = document.getElementById("loading-message");
-    if (loadingElement) loadingElement.style.display = "none";
+    if (loadingElement) loadingElement.hidden = true;
+    const submitButton = document.querySelector<HTMLButtonElement>("#checkout-form button[type='submit']");
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Slutför beställning";
+    }
   }
 }
 

@@ -10,26 +10,15 @@ interface productApiRespond {
 }
 
 export async function getProducts(): Promise<Product[]> {
-  try {
-      console.log('Fetching products...');  // Första logg för att se om funktionen körs
-      const response = await fetch(`${API_BASE_URL}/products`);
-      if (!response.ok) {
-          const errorDetails = await response.json();
-          throw new Error(`Kunde inte hämta produkter. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
-      }
-
-      const result: productApiRespond = await response.json();
-      console.log('Produkter hämtade:', result.data); // Logga data
-
-      return result.data;
-  } catch (error: unknown) {
-      if (error instanceof Error) {
-          console.error('Fel vid hämtning av produkter:', error.message);
-      } else {
-          console.error('Okänt fel vid hämtning av produkter:', error);
-      }
-      return []; // Returnera en tom array vid fel
+  const response = await fetch(`${API_BASE_URL}/products`);
+  if (!response.ok) {
+    const errorDetails = await response.json().catch(() => null);
+    throw new Error(`Kunde inte hämta produkter. Status: ${response.status}, ${JSON.stringify(errorDetails)}`);
   }
+
+  const result: productApiRespond = await response.json();
+  if (!Array.isArray(result.data)) throw new Error('Produktlistan saknas i API-svaret.');
+  return result.data;
 }
 
 export async function getProductById(productId: string): Promise<Product> {
@@ -51,15 +40,8 @@ export async function getProductById(productId: string): Promise<Product> {
           throw new Error('Produktdata saknas eller är ogiltig.');
       }
 
-      console.log("API Response for Product:", productData);
       return productData;
   } catch (error: unknown) {
-      // Förbättrad felhantering
-      if (error instanceof Error) {
-          console.error('Fel vid hämtning av produkt:', error.message);
-      } else {
-          console.error('Okänt fel vid hämtning av produkt:', error);
-      }
       throw error; // Kasta vidare felet för att hantera det på annan plats
   }
 }
@@ -86,14 +68,8 @@ export async function placeOrder(order: Order): Promise<Order | null> {
 
     // Extrahera ordern från `data` i svaret
     const orderResponse: Order = responseBody.data;
-    console.log('Beställning lagd:', orderResponse);
     return orderResponse;
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error('Fel vid placering av beställning:', error.message);
-    } else {
-      console.error('Okänt fel vid placering av beställning:', error);
-    }
+  } catch {
     return null;
   }
 }
